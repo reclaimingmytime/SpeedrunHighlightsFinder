@@ -671,7 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
           sh_end_smallest:
             'Stronghold → End. Find runs with exceptionally short stronghold navigation times, which may indicate a portal room close to the stronghold entrance.',
           fb_sh_smallest:
-            'Fortress/Bastion → Stronghold. Find unusually quick progression to the stronghold and investigate possible portal-room spawns.',
+            'Fortress/Bastion → Stronghold. Find direct stronghold spawns. Some false positives if ranked does not detect "finding stronghold" correctly.',
           ow_fortress:
             'Overworld / Nether entry → Fortress. Investigate fortress-first routes and runs where a fortress is found unusually early.',
           ow_bastion:
