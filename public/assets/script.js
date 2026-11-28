@@ -735,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
               render: (rankName, type, row) =>
                 type !== 'display'
                   ? (row.elo ?? -1)
-                  : `${escapeHtml(row.rankEmoji)} ${escapeHtml(rankName)}${row.elo === null ? '' : ` (${row.elo})`}`,
+                  : `${escapeHtml(row.rankEmoji)} ${escapeHtml(rankName)}${row.elo === null ? '' : ` (${row.elo}`}`,
             },
             {
               data: 'split',
@@ -935,6 +935,114 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initializeView();
+
+  const FILTER_BY_HISTORY_COOKIE = 'filterByHistory';
+  const FILTER_BY_HISTORY_MAX_AGE = 31536000; // 1 year
+
+  function getFilterByHistoryCookie() {
+    return document.cookie.split('; ').some((c) => c === `${FILTER_BY_HISTORY_COOKIE}=true`);
+  }
+
+  function setFilterByHistoryCookie(enabled) {
+    document.cookie = `${FILTER_BY_HISTORY_COOKIE}=${enabled ? 'true' : 'false'}; path=/; max-age=${FILTER_BY_HISTORY_MAX_AGE}`;
+  }
+
+  /** Views that support the history-players filter. */
+  const HISTORY_FILTER_VIEWS = new Set(['forfeits', 'dragon-race']);
+
+  /**
+   * Build href for a history-filter view, appending players when preference is on.
+   */
+  function hrefForHistoryFilterView(view, players) {
+    const params = new URLSearchParams();
+    params.set('view', view);
+    if (players.length > 0) {
+      params.set('players', players.join(','));
+    }
+    return `/?${params.toString()}`;
+  }
+
+  /**
+   * Rewrite navbar (and any other) links to forfeits / dragon-race so the
+   * first navigation is already filtered when the cookie is on.
+   */
+  function updateHistoryFilterNavLinks() {
+    const enabled = getFilterByHistoryCookie();
+    const players = enabled ? getPlayersFromHistory() : [];
+
+    document.querySelectorAll('a[href]').forEach((anchor) => {
+      let url;
+      try {
+        url = new URL(anchor.href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname !== '/' && url.pathname !== '') return;
+
+      const view = url.searchParams.get('view');
+      if (!view || !HISTORY_FILTER_VIEWS.has(view)) return;
+
+      // Preserve only the view (+ players when enabled). Drop stale players when off.
+      anchor.href = hrefForHistoryFilterView(view, players);
+    });
+  }
+
+  /**
+   * Wire a "Filter by players in history" form.
+   * Preference is stored in a cookie; navbar links are updated after submit intent.
+   */
+  function wireHistoryPlayerFilter(formId, checkboxId, hiddenInputId) {
+    const form = document.getElementById(formId);
+    const checkbox = document.getElementById(checkboxId);
+    const hidden = document.getElementById(hiddenInputId);
+    if (!form || !checkbox || !hidden) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const hasPlayersInUrl = Boolean(params.get('players')?.trim());
+
+    // Sync checkbox: URL wins, otherwise cookie
+    if (hasPlayersInUrl) {
+      checkbox.checked = true;
+    } else if (getFilterByHistoryCookie()) {
+      checkbox.checked = true;
+      // Optional safety net for direct/bookmarked URLs without players:
+      // one replace so the page matches the preference. Comment out if you
+      // prefer nav-only and accept unfiltered until the next nav click.
+      const players = getPlayersFromHistory();
+      if (players.length > 0) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('players', players.join(','));
+        window.location.replace(url.toString());
+        return;
+      }
+    }
+
+    form.addEventListener('submit', () => {
+      const enabled = checkbox.checked;
+      setFilterByHistoryCookie(enabled);
+      updateHistoryFilterNavLinks();
+
+      if (enabled) {
+        const players = getPlayersFromHistory();
+        if (players.length === 0) {
+          hidden.value = '';
+          hidden.disabled = true;
+        } else {
+          hidden.disabled = false;
+          hidden.value = players.join(',');
+        }
+      } else {
+        hidden.value = '';
+        hidden.disabled = true;
+      }
+    });
+  }
+
+  // --- boot ---
+  updateHistoryFilterNavLinks();
+  wireHistoryPlayerFilter('forfeitsForm', 'filterByHistory', 'historyPlayers');
+  wireHistoryPlayerFilter('dragonRaceForm', 'dragonRaceFilterByHistory', 'dragonRaceHistoryPlayers');
 
   // --- Clear history button ---
   if (clearButton) {

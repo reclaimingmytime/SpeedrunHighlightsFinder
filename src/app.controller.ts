@@ -32,6 +32,7 @@ export class AppController {
     @Query('rank') rank?: string,
     @Query('type') type?: string,
     @Query('seedType') seedType?: string,
+    @Query('players') players?: string,
     @Req() req?: Request,
   ) {
     if (view === AppView.History || view === AppView.LatestFromHistory) {
@@ -44,22 +45,26 @@ export class AppController {
     }
 
     if (view === AppView.DragonRace) {
-      const conditions = this.dragonRaceService.getDragonRaceConditions();
+      const result = this.dragonRaceService.getDragonRaceConditions(players);
 
       return {
         view,
-        dragonRaceConditions: conditions,
+        dragonRaceConditions: result.dragonRaceConditions,
+        filterByHistory: result.filterByHistory,
+        players: result.players,
       };
     }
 
     if (view === AppView.Forfeits) {
-      const result = this.opponentForfeitService.getOpponentForfeits(stage);
+      const result = this.opponentForfeitService.getOpponentForfeits(stage, players);
 
       return {
         view,
         stages: this.opponentForfeitService.stages,
         selectedStage: result.selectedStage,
         opponentForfeits: result.opponentForfeits,
+        filterByHistory: result.filterByHistory,
+        players: result.players,
       };
     }
 

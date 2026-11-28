@@ -93,3 +93,13 @@ export function parseAndValidatePlayers(playersInput?: string): string[] {
 
   return players;
 }
+
+export function parseOptionalPlayers(playersInput?: string): string[] {
+  if (!playersInput || !playersInput.trim()) return [];
+
+  const minecraftUsernameRegex = /^[a-zA-Z0-9_]{3,16}$/;
+  return playersInput
+    .split(',')
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0 && minecraftUsernameRegex.test(p));
+}

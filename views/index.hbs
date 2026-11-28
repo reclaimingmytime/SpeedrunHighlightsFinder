@@ -176,6 +176,24 @@
     {{#if (eq view "dragon-race")}}
       <p>Dragon perch races where both players killed the dragon.</p>
 
+      <form class="fails-filters" id="dragonRaceForm" action="/" method="get">
+        <input type="hidden" name="view" value="dragon-race" />
+        <input type="hidden" name="players" id="dragonRaceHistoryPlayers" value="{{players}}" />
+
+        <label>
+          <input
+            type="checkbox"
+            id="dragonRaceFilterByHistory"
+            {{#if filterByHistory}}
+            checked
+            {{/if}}
+          />
+          Filter by players in history
+        </label>
+
+        <button type="submit">Filter</button>
+      </form>
+
       {{#if dragonRaceConditions.length}}
         <table class="sortable">
           <thead>
@@ -218,8 +236,10 @@
     {{/if}}
 
     {{#if (eq view "forfeits")}}
-      <form class="fails-filters" action="/" method="get">
+      <form id="forfeitsForm" class="fails-filters" action="/" method="get">
         <input type="hidden" name="view" value="forfeits" />
+        <input id="historyPlayers" type="hidden" name="players" value="{{ players }}" />
+
         <label for="stage">World stage:</label>
         <select id="stage" name="stage">
           <option
@@ -241,6 +261,18 @@
             </option>
           {{/each}}
         </select>
+
+        <label style="margin-left: 0.75rem;">
+          <input
+            id="filterByHistory"
+            type="checkbox"
+            {{#if filterByHistory}}
+              checked
+            {{/if}}
+          />
+          Filter by players in history
+        </label>
+
         <button type="submit">Filter</button>
       </form>
 

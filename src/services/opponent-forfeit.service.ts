@@ -4,7 +4,7 @@ import type { DeathStageOption, MatchData, OpponentForfeit } from '../types';
 import { getAllCachedMatchIds } from '../utils/cache';
 import { formatStageLabel, getStageAtTime, STAGE_NAMES } from '../utils/progression';
 import { formatDuration, getVodEventTime } from '../utils/time';
-import { parseStage } from '../utils/validation';
+import { parseOptionalPlayers, parseStage } from '../utils/validation';
 import { MatchService } from './match.service';
 
 @Injectable()
@@ -16,11 +16,18 @@ export class OpponentForfeitService {
 
   constructor(private readonly matchService: MatchService) {}
 
-  getOpponentForfeits(stageInput?: string): {
+  getOpponentForfeits(
+    stageInput?: string,
+    playersInput?: string,
+  ): {
     selectedStage: string;
     opponentForfeits: OpponentForfeit[];
+    filterByHistory: boolean;
+    players: string;
   } {
     const selectedStage = parseStage(stageInput);
+    const historyPlayers = parseOptionalPlayers(playersInput);
+
     const matchIds = getAllCachedMatchIds();
     const matches = matchIds.map((id) => this.matchService.getCachedMatch(id));
     const opponentForfeits = matches
@@ -28,11 +35,18 @@ export class OpponentForfeitService {
       .map((match) => this.findOpponentForfeit(match))
       .filter((forfeit): forfeit is OpponentForfeit => forfeit !== null)
       .filter((forfeit) => !selectedStage || forfeit.stage === selectedStage)
+      .filter((forfeit) => {
+        if (historyPlayers.length === 0) return true;
+        const nick = forfeit.player.toLowerCase();
+        return historyPlayers.some((p) => p.toLowerCase() === nick);
+      })
       .sort((a, b) => b.eventUnix - a.eventUnix);
 
     return {
       selectedStage: selectedStage ?? 'all',
       opponentForfeits,
+      filterByHistory: historyPlayers.length > 0,
+      players: historyPlayers.join(','),
     };
   }
 

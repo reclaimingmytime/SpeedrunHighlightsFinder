@@ -4,31 +4,44 @@ import type { DragonRaceCondition, MatchData } from '../types';
 import { getAllCachedMatchIds } from '../utils/cache';
 import { getVodEventTime } from '../utils/time';
 import { MatchService } from './match.service';
+import { parseOptionalPlayers } from '../utils/validation';
 
 @Injectable()
 export class DragonRaceService {
   constructor(private readonly matchService: MatchService) {}
 
-  getDragonRaceConditions() {
+  getDragonRaceConditions(playersInput?: string): {
+    dragonRaceConditions: DragonRaceCondition[];
+    filterByHistory: boolean;
+    players: string;
+  } {
+    const historyPlayers = parseOptionalPlayers(playersInput);
     const conditions: DragonRaceCondition[] = [];
 
     const matchIds = getAllCachedMatchIds();
 
     for (const id of matchIds) {
       const match = this.matchService.getCachedMatch(id);
-
-      if (!match) {
-        continue;
-      }
+      if (!match) continue;
 
       const condition = this.findDragonRaceCondition(match);
+      if (!condition) continue;
 
-      if (condition) {
-        conditions.push(condition);
+      if (historyPlayers.length > 0) {
+        const nick = condition.player.toLowerCase();
+        if (!historyPlayers.some((p) => p.toLowerCase() === nick)) {
+          continue;
+        }
       }
+
+      conditions.push(condition);
     }
 
-    return conditions.sort((a, b) => b.eventUnix - a.eventUnix);
+    return {
+      dragonRaceConditions: conditions.sort((a, b) => b.eventUnix - a.eventUnix),
+      filterByHistory: historyPlayers.length > 0,
+      players: historyPlayers.join(','),
+    };
   }
 
   findDragonRaceCondition(match: MatchData): DragonRaceCondition | null {
