@@ -735,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
               render: (rankName, type, row) =>
                 type !== 'display'
                   ? (row.elo ?? -1)
-                  : `${escapeHtml(row.rankEmoji)} ${escapeHtml(rankName)}${row.elo === null ? '' : ` (${row.elo}`}`,
+                  : `${escapeHtml(row.rankEmoji)} ${escapeHtml(rankName)}${row.elo === null ? '' : ` (${row.elo})`}`,
             },
             {
               data: 'split',
