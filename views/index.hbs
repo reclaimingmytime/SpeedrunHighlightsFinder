@@ -398,7 +398,9 @@
               <th>Type</th>
               <th>Stage</th>
               <th>Seed Type</th>
-              <th aria-sort="descending">VOD Timestamp</th>
+              <th data-sort-method="number">Fail Time</th>
+              <th aria-sort="descending">Date &amp; Time</th>
+              <th class="no-sort">VOD</th>
             </tr>
           </thead>
           <tbody>
@@ -427,8 +429,10 @@
                 <td>{{ typeLabel }}</td>
                 <td>{{ stageLabel }}</td>
                 <td>{{ seedType }}</td>
-                <td data-sort="{{ eventUnix }}">
-                  <a href="{{ vodLink }}" rel="noreferrer" target="_blank">{{ date }}</a>
+                <td data-sort="{{ failTimeSeconds }}">{{ failTime }}</td>
+                <td data-sort="{{ eventUnix }}">{{ date }}</td>
+                <td>
+                  <a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a>
                 </td>
               </tr>
             {{/each}}

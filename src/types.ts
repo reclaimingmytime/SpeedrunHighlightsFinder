@@ -62,6 +62,8 @@ export type CachedFail = {
   rankName: string;
   rankIndex: number;
   rankEmoji: string;
+  failTime: string;
+  failTimeSeconds: number;
   date: string;
   eventUnix: number;
   vodLink: string;

@@ -14,7 +14,7 @@ import { getAllCachedMatchIds } from '../utils/cache';
 import { getLatestEloByPlayer, groupTimelinesByUuid } from '../utils/match';
 import { formatStageLabel, PROGRESSION_EVENTS, STAGE_NAMES } from '../utils/progression';
 import { getRankFromElo, RANK_THRESHOLDS } from '../utils/ranking';
-import { getVodEventTime } from '../utils/time';
+import { formatDuration, getVodEventTime } from '../utils/time';
 import { parseStage } from '../utils/validation';
 import { MatchService } from './match.service';
 
@@ -155,6 +155,7 @@ export class FailsService {
         const player = playersByUuid.get(uuid) ?? uuid;
         const elo = eloByPlayer.get(player.trim().toLowerCase()) ?? null;
         const { rankName, rankIndex, rankEmoji } = getRankFromElo(elo);
+        const failTimeSeconds = Math.floor(event.time / 1000);
         fails.push({
           matchId: match.id,
           player,
@@ -167,6 +168,8 @@ export class FailsService {
           rankName,
           rankIndex,
           rankEmoji,
+          failTime: formatDuration(failTimeSeconds),
+          failTimeSeconds,
           date,
           eventUnix,
           vodLink: `${vod.url}?t=${Math.max(0, vodTimestamp - 6)}s`,
