@@ -1,6 +1,7 @@
 import { Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 
 import { MatchService } from './match.service';
+import { SplitsService } from './splits.service';
 
 const BACKGROUND_SYNC_INTERVAL_MS = 60_000;
 
@@ -10,7 +11,10 @@ export class BackgroundMatchSyncService implements OnModuleInit, OnApplicationSh
 
   private isSyncing = false;
 
-  constructor(private readonly matchService: MatchService) {}
+  constructor(
+    private readonly matchService: MatchService,
+    private readonly splitsService: SplitsService = undefined as unknown as SplitsService,
+  ) {}
 
   onModuleInit(): void {
     if (process.env.BACKGROUND_MATCH_SYNC_ENABLED !== 'true') {
@@ -38,12 +42,18 @@ export class BackgroundMatchSyncService implements OnModuleInit, OnApplicationSh
 
     try {
       const { matchIds } = await this.matchService.getMatchIDs();
-      //todo this assumes there are only 10 new matches with VODs every minute, which is not always true. implement a solution that detects
-      // if one of the result was a direct cache hit, then stop fetching more (assumes this is running every minute). create a hard cut-off of
-      // 100 matches to avoid infinite loops. maybe also implement a "last synced match id" cache to avoid fetching the same matches over and over again.
       const recentMatchIds = matchIds.slice(0, 10);
 
-      await Promise.allSettled(recentMatchIds.map((id) => this.matchService.getMatch(id)));
+      const results = await Promise.allSettled(recentMatchIds.map((id) => this.matchService.getMatch(id)));
+      const matches = results.flatMap((result) =>
+        result.status === 'fulfilled' && result.value ? [result.value] : [],
+      );
+
+      if (this.splitsService && matches.length > 0) {
+        this.splitsService.syncSplitsForMatches(matches);
+      }
+
+      this.splitsService?.ensureSplitsUpToDate();
     } catch (error) {
       console.error('Background match sync failed.', error);
     } finally {

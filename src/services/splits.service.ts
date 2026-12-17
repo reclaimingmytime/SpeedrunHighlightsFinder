@@ -4,12 +4,16 @@ import { type SQLInputValue } from 'node:sqlite';
 import type { MatchData } from '../types';
 import {
   clearCachedSplits,
+  deleteCachedSplitsForMatch,
   getCachedMatchIdsBatch,
   getCachedSplitsColumnOptions,
   getCachedSplitsCount,
   getMatchCacheVersion,
+  getSplitsCacheVersion,
   insertCachedSplits,
   queryCachedSplits,
+  setSplitsCacheVersion,
+  updateCachedSplitsForPlayer,
   type CachedSplitRow,
 } from '../utils/cache';
 import { getLatestEloByPlayer, groupTimelinesByUuid } from '../utils/match';
@@ -41,6 +45,8 @@ type ColumnSearch = { value: string; logic: string; selectedValues: string[] };
 @Injectable()
 export class SplitsService {
   private lastBuiltMatchCacheVersion: number | null = null;
+
+  private eloByPlayer: Map<string, number | null> | null = null;
 
   private columnControlCache: DataTableResponse['columnControl'] | null = null;
 
@@ -83,20 +89,58 @@ export class SplitsService {
 
   //Called only when the splits page itself is loaded, not on sorting, paging or filtering.
   ensureSplitsUpToDate(): void {
-    // Recheck after rebuilding: matches may be added/removed while the cache is built.
-    let currentVersion = getMatchCacheVersion();
-    if (this.lastBuiltMatchCacheVersion === currentVersion) {
+    let matchVersion = getMatchCacheVersion();
+    if (getSplitsCacheVersion() === matchVersion) {
+      this.lastBuiltMatchCacheVersion = matchVersion;
       return;
     }
 
     do {
-      currentVersion = getMatchCacheVersion();
-      this.doRebuild(currentVersion);
-    } while (getMatchCacheVersion() !== currentVersion); // did matches change while we were rebuilding? If so, rebuild again.
+      matchVersion = getMatchCacheVersion();
+      this.doRebuild(matchVersion);
+    } while (getMatchCacheVersion() !== matchVersion);
+  }
+
+  /** Incrementally replaces splits for matches fetched by the background cron. */
+  syncSplitsForMatches(matches: MatchData[]): void {
+    if (matches.length === 0) return;
+
+    if (!this.eloByPlayer) {
+      this.eloByPlayer = this.buildEloMap();
+    }
+
+    const affectedPlayers = new Set<string>();
+
+    for (const match of matches) {
+      deleteCachedSplitsForMatch(match.id);
+
+      const partial = getLatestEloByPlayer([match]);
+      for (const [player, elo] of partial) {
+        affectedPlayers.add(player);
+        const existing = this.eloByPlayer.get(player);
+        if (existing === undefined || (elo != null && (existing ?? -1) < elo)) {
+          this.eloByPlayer.set(player, elo);
+        }
+      }
+
+      const splits = this.getMatchSplits(match, this.eloByPlayer);
+      if (splits.length > 0) insertCachedSplits(splits);
+    }
+
+    for (const player of affectedPlayers) {
+      const elo = this.eloByPlayer.get(player) ?? null;
+      const { rankName, rankIndex, rankEmoji } = getRankFromElo(elo);
+      updateCachedSplitsForPlayer(player, elo, rankName, rankIndex, rankEmoji);
+    }
+
+    this.columnControlCache = getCachedSplitsColumnOptions();
+    this.lastBuiltMatchCacheVersion = getMatchCacheVersion();
+    setSplitsCacheVersion(this.lastBuiltMatchCacheVersion);
   }
 
   private doRebuild(matchCacheVersion: number): void {
     const eloByPlayer = this.buildEloMap();
+    this.eloByPlayer = eloByPlayer;
 
     clearCachedSplits();
 
@@ -131,6 +175,7 @@ export class SplitsService {
 
     this.columnControlCache = getCachedSplitsColumnOptions();
     this.lastBuiltMatchCacheVersion = matchCacheVersion;
+    setSplitsCacheVersion(matchCacheVersion);
   }
 
   /** Pass 1: scan matches once to collect the highest known ELO per player. */

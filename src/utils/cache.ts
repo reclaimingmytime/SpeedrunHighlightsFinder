@@ -61,6 +61,7 @@ function getDatabase(): DatabaseSync {
                                             value INTEGER NOT NULL
     );
     INSERT OR IGNORE INTO cache_meta (key, value) VALUES ('match_cache_version', 0);
+    INSERT OR IGNORE INTO cache_meta (key, value) VALUES ('splits_cache_version', 0);
 
     CREATE TABLE IF NOT EXISTS cached_matches (
                                                 id INTEGER PRIMARY KEY,
@@ -384,4 +385,39 @@ export function getCachedSplitsColumnOptions(): {
     split: splits.map(({ value }) => ({ label: value, value })),
     seedType: seedTypes.map(({ value }) => ({ label: value, value })),
   };
+}
+
+export function deleteCachedSplitsForMatch(matchId: number): void {
+  getDatabase().prepare('DELETE FROM cached_splits WHERE match_id = ?').run(matchId);
+}
+
+export function updateCachedSplitsForPlayer(
+  player: string,
+  elo: number | null,
+  rankName: string,
+  rankIndex: number,
+  rankEmoji: string,
+): void {
+  getDatabase()
+    .prepare(
+      `
+        UPDATE cached_splits
+        SET elo = ?, rank_name = ?, rank_index = ?, rank_emoji = ?
+        WHERE LOWER(player) = LOWER(?)
+      `,
+    )
+    .run(elo, rankName, rankIndex, rankEmoji, player);
+}
+
+export function getSplitsCacheVersion(): number {
+  const row = getDatabase().prepare("SELECT value FROM cache_meta WHERE key = 'splits_cache_version'").get() as {
+    value: number;
+  };
+  return row.value;
+}
+
+export function setSplitsCacheVersion(version: number): void {
+  getDatabase()
+    .prepare("UPDATE cache_meta SET value = ? WHERE key = 'splits_cache_version'")
+    .run(version);
 }
