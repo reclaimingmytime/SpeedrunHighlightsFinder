@@ -62,23 +62,25 @@ document.addEventListener('DOMContentLoaded', () => {
     return document.getElementById('error') !== null;
   }
 
-  function recordSearch(user) {
+  function recordSearch(user, canonicalUser) {
     if (!user || user.trim() === '') return;
 
     const key = normalizeKey(user);
     const history = loadHistory();
     const now = new Date().toISOString();
+    const storedUser = canonicalUser?.trim() || history[key]?.user || user.trim();
 
     if (!history[key]) {
       history[key] = {
         count: 0,
         last: now,
-        user,
+        user: storedUser,
       };
     }
 
     history[key].count += 1;
     history[key].last = now;
+    history[key].user = storedUser;
 
     const entries = Object.entries(history);
 
@@ -157,6 +159,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const WATCHED_CLIPS_KEY = 'mcsr_watched_clips';
   const UNWATCHED_ONLY_KEY = 'mcsr_unwatched_only';
+
+  function getMatchExpirationCutoff(now = new Date()) {
+    const cutoff = new Date(now);
+    const dayOfMonth = cutoff.getUTCDate();
+    cutoff.setUTCDate(1);
+    cutoff.setUTCMonth(cutoff.getUTCMonth() - 2);
+    const lastDayOfCutoffMonth = new Date(Date.UTC(cutoff.getUTCFullYear(), cutoff.getUTCMonth() + 1, 0)).getUTCDate();
+    cutoff.setUTCDate(Math.min(dayOfMonth, lastDayOfCutoffMonth));
+    return cutoff.getTime();
+  }
+
+  function removeExpiredMatches(matches) {
+    const cutoff = getMatchExpirationCutoff();
+    return (Array.isArray(matches) ? matches : []).filter(
+      (match) => !Number.isFinite(match?.eventUnix) || match.eventUnix * 1000 >= cutoff,
+    );
+  }
 
   function loadWatchedClips() {
     try {
@@ -621,7 +640,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const json = await res.json();
-      const updatedVods = state.allVods.concat(json.vods || []).sort((a, b) => (b.eventUnix || 0) - (a.eventUnix || 0));
+      const updatedVods = state.allVods
+        .concat(removeExpiredMatches(json.vods))
+        .sort((a, b) => (b.eventUnix || 0) - (a.eventUnix || 0));
       const seenLinks = new Set();
       state.allVods = updatedVods.filter((vod) => {
         if (seenLinks.has(vod.vodLink)) return false;
@@ -696,7 +717,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       const json = await res.json();
-      state.allVods = json.vods || [];
+      state.allVods = removeExpiredMatches(json.vods);
       state.notFound = json.notFound || [];
       state.pagination = new Map(
         (json.pagination || []).map((page) => [normalizePlayerName(page.player), page.before]),
@@ -1176,7 +1197,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const userParam = params.get('user');
     if (userParam && userParam.trim() !== '' && !hasErrorMessage()) {
-      recordSearch(userParam);
+      recordSearch(userParam, document.getElementById('user')?.dataset.canonicalUser);
     }
   }
 
