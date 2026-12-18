@@ -361,30 +361,28 @@
             </option>
           {{/each}}
         </select>
-        <div class="seed-filter-row">
-          <label for="seedType">Seed type:</label>
-          <select id="seedType" name="seedType">
+        <label for="seedType">Seed type:</label>
+        <select id="seedType" name="seedType">
+          <option
+            value="all"
+            {{#if (eq selectedSeedType "all")}}
+              selected
+            {{/if}}
+          >
+            All seed types
+          </option>
+          {{#each seedTypes}}
             <option
-              value="all"
-              {{#if (eq selectedSeedType "all")}}
+              value="{{ this }}"
+              {{#if (eq ../selectedSeedType this)}}
                 selected
               {{/if}}
             >
-              All seed types
+              {{ this }}
             </option>
-            {{#each seedTypes}}
-              <option
-                value="{{ this }}"
-                {{#if (eq ../selectedSeedType this)}}
-                  selected
-                {{/if}}
-              >
-                {{ this }}
-              </option>
-            {{/each}}
-          </select>
-          <button type="submit">Filter</button>
-        </div>
+          {{/each}}
+        </select>
+        <button type="submit">Filter</button>
       </form>
 
       <p>Deaths: {{ failCounts.death }}; forfeits: {{ failCounts.forfeit }}; resets: {{ failCounts.reset }}; draw votes: {{ failCounts.draw_vote }}.</p>
