@@ -18,11 +18,7 @@ export class VodService {
     const parsedBefore = validateBefore(before);
     const validatedUser = validateUsername(user);
 
-    const { lastMatchId, hasMatches, matchIds } = await this.matchService.getMatchIDs(
-      validatedUser,
-      parsedBefore,
-      parsedSeason,
-    );
+    const { lastMatchId, matchIds } = await this.matchService.getMatchIDs(validatedUser, parsedBefore, parsedSeason);
 
     const fetchedMatches = await Promise.all(matchIds.map((id) => this.matchService.getMatch(id)));
     const matches = fetchedMatches.filter((match): match is MatchData => match !== null);
@@ -33,7 +29,6 @@ export class VodService {
     return {
       allVods,
       lastMatchId,
-      hasMatches,
       parsedSeason,
       expiredMatchesMessage: expiredMatchCount ? EXPIRED_MATCHES_MESSAGE : undefined,
     };
@@ -47,7 +42,6 @@ export class VodService {
     const allVods: DeathEvent[] = [];
     const seen = new Set<string>();
     const notFound: string[] = [];
-    const notPlayed: string[] = [];
     const pagination: { player: string; before: number | undefined }[] = [];
 
     for (let i = 0; i < results.length; i++) {
@@ -57,10 +51,6 @@ export class VodService {
       if (result.status === 'fulfilled') {
         const { resp } = result.value;
         pagination.push({ player, before: resp.lastMatchId });
-
-        if (!resp.hasMatches) {
-          notPlayed.push(player);
-        }
 
         for (const vod of resp.allVods) {
           if (seen.has(vod.vodLink)) {
@@ -82,7 +72,6 @@ export class VodService {
     return {
       allVods,
       notFound,
-      notPlayed,
       pagination,
     };
   }

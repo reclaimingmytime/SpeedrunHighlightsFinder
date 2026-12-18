@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveWatchedClips(watched);
     if (isUnwatchedOnly()) {
       setTimeout(() => {
-        if (state) renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+        if (state) renderLatestMatches(state.allVods, state.notFound);
       }, 0);
     }
   }
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error('Error saving unwatched filter preference:', err);
       }
       updateUnwatchedToggle();
-      if (state) renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+      if (state) renderLatestMatches(state.allVods, state.notFound);
     });
   }
 
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (vod.vodLink) watchedClips.add(vod.vodLink);
       });
       saveWatchedClips(watchedClips);
-      renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+      renderLatestMatches(state.allVods, state.notFound);
     });
   }
 
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function renderLatestMatches(vods, notFound = [], notPlayed = [], error) {
+  function renderLatestMatches(vods, notFound = [], error) {
     const container = document.getElementById('latestMatchesContainer');
     const statusDiv = document.getElementById('latestFromHistoryStatus');
     if (!container) return;
@@ -273,20 +273,11 @@ document.addEventListener('DOMContentLoaded', () => {
     container.innerHTML = '';
     updateLatestGroupsToggle();
 
-    // --- existing “not found / not played” blocks ---
     if (notFound.length > 0) {
       appendDetailsMessage(
         container,
         `Note: ${notFound.length} user${notFound.length === 1 ? '' : 's'} not found: ${notFound.join(', ')}`,
         `${notFound.length} invalid user${notFound.length === 1 ? '' : 's'}`,
-      );
-    }
-
-    if (notPlayed.length > 0) {
-      appendDetailsMessage(
-        container,
-        `No matches found this season (including private matches) for: ${notPlayed.join(', ')}`,
-        `${notPlayed.length} player${notPlayed.length === 1 ? '' : 's'} with no matches this season`,
       );
     }
 
@@ -463,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.loadingPlayers.add(normalizedName);
     state.pageErrors.delete(normalizedName);
     state.pageMessages.delete(normalizedName);
-    renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+    renderLatestMatches(state.allVods, state.notFound);
 
     try {
       const params = new URLSearchParams({
@@ -499,7 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error(err);
     } finally {
       state.loadingPlayers.delete(normalizedName);
-      renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+      renderLatestMatches(state.allVods, state.notFound);
     }
   }
 
@@ -537,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const players = state.history.map((e) => e.user).filter(Boolean);
     if (players.length === 0) {
-      renderLatestMatches([], [], []);
+      renderLatestMatches([], []);
       return;
     }
 
@@ -549,28 +540,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const res = await fetch('/api/latest?' + params.toString());
       if (!res.ok) {
-        renderLatestMatches([], [], [], 'Could not fetch latest matches. An unexpected error occurred.');
+        renderLatestMatches([], [], 'Could not fetch latest matches. An unexpected error occurred.');
         return;
       }
       const json = await res.json();
       state.allVods = json.vods || [];
       state.notFound = json.notFound || [];
-      state.notPlayed = json.notPlayed || [];
       state.pagination = new Map(
         (json.pagination || []).map((page) => [normalizePlayerName(page.player), page.before]),
       );
     } catch (err) {
-      renderLatestMatches([], [], [], 'An internal error occurred. Check the browser console for more info.');
+      renderLatestMatches([], [], 'An internal error occurred. Check the browser console for more info.');
       console.error(err);
       return;
     }
 
     if (state.allVods.length === 0) {
-      renderLatestMatches([], state.notFound, state.notPlayed);
+      renderLatestMatches([], state.notFound);
       return;
     }
 
-    renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+    renderLatestMatches(state.allVods, state.notFound);
   }
 
   // --- Search history (client-side using localStorage) ---

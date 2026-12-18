@@ -127,7 +127,6 @@ export class AppController {
     return {
       vods: response.allVods,
       notFound: response.notFound,
-      notPlayed: response.notPlayed,
       pagination: response.pagination,
     };
   }
