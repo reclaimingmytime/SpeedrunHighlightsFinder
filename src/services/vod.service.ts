@@ -13,14 +13,23 @@ const EXPIRED_MATCHES_MESSAGE = 'Twitch VODs expire after two months, so older m
 export class VodService {
   constructor(private readonly matchService: MatchService) {}
 
-  async getVods(user?: string, before?: number, season?: number, includeOpponent?: boolean) {
+  async getVods(
+    user?: string,
+    before?: number,
+    season?: number,
+    includeOpponent?: boolean,
+    cachedMatchPage?: { lastMatchId: number | undefined; matchIds: number[] },
+  ) {
     const parsedSeason = validateSeason(season);
     const parsedBefore = validateBefore(before);
     const validatedUser = validateUsername(user);
 
-    const { lastMatchId, matchIds } = await this.matchService.getMatchIDs(validatedUser, parsedBefore, parsedSeason);
+    const { lastMatchId, matchIds } =
+      cachedMatchPage ?? (await this.matchService.getMatchIDs(validatedUser, parsedBefore, parsedSeason));
 
-    const fetchedMatches = await Promise.all(matchIds.map((id) => this.matchService.getMatch(id)));
+    const fetchedMatches = cachedMatchPage
+      ? matchIds.map((id) => this.matchService.getCachedMatch(id))
+      : await Promise.all(matchIds.map((id) => this.matchService.getMatch(id)));
     const matches = fetchedMatches.filter((match): match is MatchData => match !== null);
     const expiredMatchCount = fetchedMatches.length - matches.length;
 
@@ -36,8 +45,19 @@ export class VodService {
 
   async getVodsForPlayers(playersInput?: string, season?: number, includeOpponent?: boolean, before?: number) {
     const players = parseAndValidatePlayers(playersInput);
+    const cachedMatchPages = this.matchService.getCachedMatchIDsForUsers(
+      players,
+      validateBefore(before),
+      validateSeason(season),
+    );
 
-    const results = await this.getVodsForPlayersConcurrently(players, season, includeOpponent, before);
+    const results = await this.getVodsForPlayersConcurrently(
+      players,
+      cachedMatchPages,
+      season,
+      includeOpponent,
+      before,
+    );
 
     const allVods: DeathEvent[] = [];
     const seen = new Set<string>();
@@ -78,6 +98,7 @@ export class VodService {
 
   private async getVodsForPlayersConcurrently(
     players: string[],
+    cachedMatchPages: Map<string, { lastMatchId: number | undefined; matchIds: number[] }>,
     season?: number,
     includeOpponent?: boolean,
     before?: number,
@@ -85,14 +106,19 @@ export class VodService {
     const limit = pLimit(10);
 
     return Promise.allSettled(
-      players.map((player) =>
-        limit(() =>
-          this.getVods(player, before, season, includeOpponent).then((resp) => ({
+      players.map((player) => {
+        const cachedMatchPage = cachedMatchPages.get(player.toLowerCase());
+        if (!cachedMatchPage) {
+          throw new Error(`No cached match page was found for ${player}.`);
+        }
+
+        return limit(() =>
+          this.getVods(player, before, season, includeOpponent, cachedMatchPage).then((resp) => ({
             player,
             resp,
           })),
-        ),
-      ),
+        );
+      }),
     );
   }
 

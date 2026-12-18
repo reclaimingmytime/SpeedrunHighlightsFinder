@@ -2,7 +2,13 @@ import { Injectable } from '@nestjs/common';
 
 import { type MatchData } from '../types';
 import { makeApiRequest } from '../utils/api-client';
-import { getCached, isMatchOlderThanTwoMonths, removeExpiredMatchCache, writeCache } from '../utils/cache';
+import {
+  getCached,
+  getCachedMatchIdsForUsers,
+  isMatchOlderThanTwoMonths,
+  removeExpiredMatchCache,
+  writeCache,
+} from '../utils/cache';
 import { validateMatchDataResponse, validateMatchIdResponse } from '../utils/validation';
 
 const API_MAX_RESULTS = 100;
@@ -23,6 +29,39 @@ export class MatchService {
 
   getCachedMatch(id: number): MatchData | null {
     return this.readCachedMatch(id).match;
+  }
+
+  getCachedMatchIDs(
+    user: string,
+    before?: number,
+    season?: number,
+  ): { lastMatchId: number | undefined; matchIds: number[] } {
+    const matchIds = getCachedMatchIdsForUsers([user], before, season, API_MAX_RESULTS_USER_PAGE).get(
+      user.toLowerCase(),
+    )!;
+
+    return {
+      lastMatchId: matchIds.length === API_MAX_RESULTS_USER_PAGE ? matchIds[matchIds.length - 1] : undefined,
+      matchIds,
+    };
+  }
+
+  getCachedMatchIDsForUsers(
+    users: string[],
+    before?: number,
+    season?: number,
+  ): Map<string, { lastMatchId: number | undefined; matchIds: number[] }> {
+    const matchIdsByUser = getCachedMatchIdsForUsers(users, before, season, API_MAX_RESULTS_USER_PAGE);
+
+    return new Map(
+      Array.from(matchIdsByUser, ([user, matchIds]) => [
+        user,
+        {
+          lastMatchId: matchIds.length === API_MAX_RESULTS_USER_PAGE ? matchIds[matchIds.length - 1] : undefined,
+          matchIds,
+        },
+      ]),
+    );
   }
 
   async getLiveMatchAndCache(id: number): Promise<MatchData | null> {

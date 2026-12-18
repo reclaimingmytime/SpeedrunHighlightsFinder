@@ -230,6 +230,53 @@ export function getAllCachedMatchIds(): number[] {
   return rows.map((row) => row.id);
 }
 
+export function getCachedMatchIdsForUsers(
+  users: string[],
+  before?: number,
+  season?: number,
+  limit = 60,
+): Map<string, number[]> {
+  const matchIdsByUser = new Map(users.map((user) => [user.toLowerCase(), [] as number[]]));
+  if (users.length === 0) return matchIdsByUser;
+
+  const conditions = [
+    `json_extract(player.value, '$.nickname') COLLATE NOCASE IN (${users.map(() => '?').join(', ')})`,
+    "json_array_length(json_extract(cached_matches.payload, '$.vod')) > 0",
+  ];
+  const params: (string | number)[] = [...users];
+
+  if (before !== undefined) {
+    conditions.push('cached_matches.id < ?');
+    params.push(before);
+  }
+  if (season !== undefined) {
+    conditions.push("json_extract(cached_matches.payload, '$.season') = ?");
+    params.push(season);
+  }
+
+  const rows = getDatabase()
+    .prepare(
+      `
+        SELECT DISTINCT
+          cached_matches.id,
+          json_extract(player.value, '$.nickname') AS nickname
+        FROM cached_matches, json_each(cached_matches.payload, '$.players') AS player
+        WHERE ${conditions.join(' AND ')}
+        ORDER BY cached_matches.id DESC
+      `,
+    )
+    .all(...params) as { id: number; nickname: string }[];
+
+  for (const { id, nickname } of rows) {
+    const userMatchIds = matchIdsByUser.get(nickname.toLowerCase());
+    if (userMatchIds && userMatchIds.length < limit) {
+      userMatchIds.push(id);
+    }
+  }
+
+  return matchIdsByUser;
+}
+
 /** Fetch a bounded page of IDs using keyset pagination (no large OFFSET scan). */
 export function getCachedMatchIdsBatch(afterId: number, limit = 500): number[] {
   const rows = getDatabase()
@@ -417,7 +464,5 @@ export function getSplitsCacheVersion(): number {
 }
 
 export function setSplitsCacheVersion(version: number): void {
-  getDatabase()
-    .prepare("UPDATE cache_meta SET value = ? WHERE key = 'splits_cache_version'")
-    .run(version);
+  getDatabase().prepare("UPDATE cache_meta SET value = ? WHERE key = 'splits_cache_version'").run(version);
 }

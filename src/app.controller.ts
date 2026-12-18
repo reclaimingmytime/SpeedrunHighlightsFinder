@@ -139,6 +139,6 @@ export class AppController {
   @Get('api/splits')
   splits(@Req() req: Request) {
     // Intentionally read-only: sorting, paging and filtering must not rebuild cached_splits.
-    return this.splitsService.getDataTablePage(req.query as Record<string, unknown>);
+    return this.splitsService.getDataTablePage(req.query);
   }
 }

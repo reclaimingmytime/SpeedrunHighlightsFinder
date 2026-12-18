@@ -202,7 +202,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function mergeImportedHistory(current, imported) {
     if (!imported || typeof imported !== 'object' || Array.isArray(imported)) return null;
     if (imported.format !== 'mcsr-history' || imported.version !== 1) return null;
-    if (!imported.searchHistory || typeof imported.searchHistory !== 'object' || Array.isArray(imported.searchHistory)) {
+    if (
+      !imported.searchHistory ||
+      typeof imported.searchHistory !== 'object' ||
+      Array.isArray(imported.searchHistory)
+    ) {
       return null;
     }
 
