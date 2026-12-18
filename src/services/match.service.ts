@@ -89,7 +89,7 @@ export class MatchService {
     user?: string,
     before?: number,
     season?: number,
-  ): Promise<{ lastMatchId: number | undefined; matchIds: number[] }> {
+  ): Promise<{ lastMatchId: number | undefined; matchIds: number[]; canonicalUser?: string }> {
     const count = user ? API_MAX_RESULTS_USER_PAGE : API_MAX_RESULTS;
     const requestPath = `${user ? `users/${user}/matches` : 'matches'}?count=${count}${before ? `&before=${before}` : ''}&excludeDecayed=true${season ? `&season=${season}` : ''}`;
     const matchesResponse = await makeApiRequest(requestPath);
@@ -100,7 +100,14 @@ export class MatchService {
     const matchIds = matchesResponse
       .filter((item) => Array.isArray(item.vod) && item.vod.length !== 0)
       .map((item) => item.id);
+    const canonicalUser = user
+      ? matchesResponse
+          .flatMap((item) => (Array.isArray(item.players) ? item.players : []))
+          .find(
+            (player) => typeof player?.nickname === 'string' && player.nickname.toLowerCase() === user.toLowerCase(),
+          )?.nickname
+      : undefined;
 
-    return { lastMatchId, matchIds };
+    return { lastMatchId, matchIds, ...(canonicalUser ? { canonicalUser } : {}) };
   }
 }

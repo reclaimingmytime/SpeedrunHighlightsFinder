@@ -18,14 +18,15 @@ export class VodService {
     before?: number,
     season?: number,
     includeOpponent?: boolean,
-    cachedMatchPage?: { lastMatchId: number | undefined; matchIds: number[] },
+    cachedMatchPage?: { lastMatchId: number | undefined; matchIds: number[]; canonicalUser?: string },
   ) {
     const parsedSeason = validateSeason(season);
     const parsedBefore = validateBefore(before);
     const validatedUser = validateUsername(user);
 
-    const { lastMatchId, matchIds } =
+    const matchPage =
       cachedMatchPage ?? (await this.matchService.getMatchIDs(validatedUser, parsedBefore, parsedSeason));
+    const { lastMatchId, matchIds } = matchPage;
 
     const fetchedMatches = cachedMatchPage
       ? matchIds.map((id) => this.matchService.getCachedMatch(id))
@@ -34,12 +35,20 @@ export class VodService {
     const expiredMatchCount = fetchedMatches.length - matches.length;
 
     const allVods = matches.flatMap((match) => this.getDeathVodsFromMatch(match, validatedUser, includeOpponent));
+    const canonicalUser = validatedUser
+      ? (matchPage.canonicalUser ??
+        matches
+          .flatMap((match) => match.players)
+          .find((player) => player.nickname.toLowerCase() === validatedUser.toLowerCase())?.nickname ??
+        validatedUser)
+      : undefined;
 
     return {
       allVods,
       lastMatchId,
       parsedSeason,
       expiredMatchesMessage: expiredMatchCount ? EXPIRED_MATCHES_MESSAGE : undefined,
+      canonicalUser,
     };
   }
 

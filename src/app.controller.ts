@@ -94,7 +94,7 @@ export class AppController {
 
     const includeOpponent = req?.cookies?.includeOpponent === 'true';
 
-    const { allVods, lastMatchId, parsedSeason, expiredMatchesMessage } = await this.vodService.getVods(
+    const { allVods, lastMatchId, parsedSeason, expiredMatchesMessage, canonicalUser } = await this.vodService.getVods(
       user,
       before,
       season,
@@ -104,6 +104,7 @@ export class AppController {
     return {
       view: AppView.Latest,
       user: user ?? '',
+      canonicalUser,
       before,
       includeOpponent,
       vods: allVods,

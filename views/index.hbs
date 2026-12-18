@@ -55,7 +55,14 @@
     {{#if (eq view "latest")}}
       <form id="searchForm">
         <label for="user" style="display: inline">Player:</label>
-        <input id="user" type="search" name="user" placeholder="All players" value="{{ user }}" />
+        <input
+          id="user"
+          type="search"
+          name="user"
+          placeholder="All players"
+          value="{{ user }}"
+          data-canonical-user="{{ canonicalUser }}"
+        />
         <label for="season" style="display: inline">Season:</label>
         <input
           id="season"

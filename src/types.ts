@@ -1,6 +1,6 @@
 export type Timeline = { uuid: string; time: number; type: string };
 export type Vod = { uuid: string; url: string; startsAt: number };
-export type BasicMatchData = { id: number; vod: Vod };
+export type BasicMatchData = { id: number; vod: Vod | Vod[]; players?: { uuid: string; nickname: string }[] };
 export type MatchData = {
   id: number;
   date: number;
