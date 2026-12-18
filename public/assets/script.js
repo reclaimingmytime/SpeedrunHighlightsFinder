@@ -176,6 +176,69 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function exportHistoryData() {
+    return {
+      format: 'mcsr-history',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      searchHistory: loadHistory(),
+      watchedMatches: Array.from(loadWatchedClips()),
+      unwatchedOnly: isUnwatchedOnly(),
+    };
+  }
+
+  function trimHistory(history) {
+    const entries = Object.entries(history);
+    if (entries.length <= MAX_HISTORY) return history;
+
+    entries.sort((a, b) => {
+      const aLast = Date.parse(a[1]?.last) || 0;
+      const bLast = Date.parse(b[1]?.last) || 0;
+      return bLast - aLast;
+    });
+    return Object.fromEntries(entries.slice(0, MAX_HISTORY));
+  }
+
+  function mergeImportedHistory(current, imported) {
+    if (!imported || typeof imported !== 'object' || Array.isArray(imported)) return null;
+    if (imported.format !== 'mcsr-history' || imported.version !== 1) return null;
+    if (!imported.searchHistory || typeof imported.searchHistory !== 'object' || Array.isArray(imported.searchHistory)) {
+      return null;
+    }
+
+    const merged = { ...current };
+    for (const [key, value] of Object.entries(imported.searchHistory)) {
+      if (!value || typeof value !== 'object' || typeof value.user !== 'string') continue;
+
+      const normalizedKey = normalizeKey(value.user) || normalizeKey(key);
+      if (!normalizedKey) continue;
+
+      const importedCount = Number.isFinite(value.count) ? Math.max(0, Math.trunc(value.count)) : 0;
+      const importedLast = typeof value.last === 'string' ? value.last : '';
+      const existing = merged[normalizedKey];
+
+      if (!existing) {
+        merged[normalizedKey] = {
+          count: importedCount,
+          last: importedLast,
+          user: value.user.trim(),
+        };
+        continue;
+      }
+
+      const existingCount = Number.isFinite(existing.count) ? Math.max(0, Math.trunc(existing.count)) : 0;
+      const existingTime = Date.parse(existing.last) || 0;
+      const importedTime = Date.parse(importedLast) || 0;
+      merged[normalizedKey] = {
+        count: existingCount + importedCount,
+        last: importedTime >= existingTime ? importedLast : existing.last,
+        user: existing.user || value.user.trim(),
+      };
+    }
+
+    return trimHistory(merged);
+  }
+
   function isUnwatchedOnly() {
     try {
       return localStorage.getItem(UNWATCHED_ONLY_KEY) === 'true';
@@ -1228,6 +1291,77 @@ document.addEventListener('DOMContentLoaded', () => {
     clearButton.addEventListener('click', () => {
       if (confirm('Clear all search history?')) {
         clearHistory();
+      }
+    });
+  }
+
+  // --- Export/import history ---
+  const exportHistoryButton = document.getElementById('exportHistory');
+  const importHistoryButton = document.getElementById('importHistory');
+  const importHistoryFile = document.getElementById('importHistoryFile');
+
+  if (exportHistoryButton) {
+    exportHistoryButton.addEventListener('click', () => {
+      const data = exportHistoryData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const date = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `mcsr-history-${date}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (importHistoryButton && importHistoryFile) {
+    importHistoryButton.addEventListener('click', () => {
+      importHistoryFile.click();
+    });
+
+    importHistoryFile.addEventListener('change', async () => {
+      const file = importHistoryFile.files?.[0];
+      importHistoryFile.value = '';
+      if (!file) return;
+
+      const infoMessage = document.getElementById('historyInfoMessage');
+      try {
+        const imported = JSON.parse(await file.text());
+        const mergedHistory = mergeImportedHistory(loadHistory(), imported);
+        if (!mergedHistory) {
+          throw new Error('This is not a supported MCSR history export.');
+        }
+
+        saveHistory(mergedHistory);
+
+        const importedWatched = Array.isArray(imported.watchedMatches)
+          ? imported.watchedMatches.filter((link) => typeof link === 'string' && link.trim())
+          : [];
+        if (importedWatched.length > 0) {
+          const watched = loadWatchedClips();
+          importedWatched.forEach((link) => watched.add(link));
+          saveWatchedClips(watched);
+        }
+
+        if (typeof imported.unwatchedOnly === 'boolean') {
+          localStorage.setItem(UNWATCHED_ONLY_KEY, String(imported.unwatchedOnly));
+        }
+
+        if (infoMessage) {
+          infoMessage.textContent = `History imported: ${Object.keys(mergedHistory).length} player${Object.keys(mergedHistory).length === 1 ? '' : 's'} and ${loadWatchedClips().size} watched match${loadWatchedClips().size === 1 ? '' : 'es'}.`;
+          infoMessage.style.display = '';
+        }
+        renderHistory();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Could not import this history file.';
+        if (infoMessage) {
+          infoMessage.textContent = message;
+          infoMessage.style.display = '';
+        } else {
+          alert(message);
+        }
       }
     });
   }
