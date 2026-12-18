@@ -86,6 +86,22 @@ td {
   overflow: hidden;
 }
 
+.player-group.empty-player-group {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.empty-player-group > summary {
+  display: inline-flex;
+  padding: 0;
+  background: transparent;
+}
+
+.empty-player-group > summary:hover {
+  background: transparent;
+}
+
 .player-group > summary {
   display: flex;
   align-items: center;

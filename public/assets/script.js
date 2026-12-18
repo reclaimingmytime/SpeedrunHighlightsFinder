@@ -290,21 +290,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!vods || vods.length === 0) {
-      const p = document.createElement('p');
-      p.textContent =
-        isUnwatchedOnly() && state?.allVods.length ? 'No unwatched highlights found.' : 'No highlights found.';
-      container.appendChild(p);
-      if (statusDiv) statusDiv.innerHTML = '';
-      return;
-    }
-
     // ---------- Group by player ----------
     const groups = new Map(); // nickname → { nickname, vods: [] }
     const watchedClips = loadWatchedClips();
     const unwatchedOnly = isUnwatchedOnly();
 
-    for (const vod of vods) {
+    for (const vod of vods || []) {
       const key = vod.vodNickname || '(unknown)';
       const normalizedName = normalizePlayerName(key);
       if (!groups.has(normalizedName)) {
@@ -313,13 +304,33 @@ document.addEventListener('DOMContentLoaded', () => {
       groups.get(normalizedName).vods.push(vod);
     }
 
+    const notFoundNames = new Set(notFound.map(normalizePlayerName));
+    for (const entry of state?.history || []) {
+      if (!entry.user || notFoundNames.has(normalizePlayerName(entry.user))) continue;
+      const normalizedName = normalizePlayerName(entry.user);
+      if (!groups.has(normalizedName)) {
+        groups.set(normalizedName, { nickname: entry.user, vods: [] });
+      }
+    }
+
     const sortedGroups = Array.from(groups.values());
+    const noUnwatchedPlayers = [];
+    const noHighlightsPlayers = [];
 
     for (const group of sortedGroups) {
       const groupVods = unwatchedOnly ? group.vods.filter((vod) => !watchedClips.has(vod.vodLink)) : group.vods;
       const normalizedName = normalizePlayerName(group.nickname);
       const before = state?.pagination?.get(normalizedName);
-      if (groupVods.length === 0 && (!unwatchedOnly || before == null)) continue;
+
+      if (group.vods.length === 0) {
+        noHighlightsPlayers.push({ ...group, before });
+        continue;
+      }
+
+      if (unwatchedOnly && group.vods.length > 0 && groupVods.length === 0) {
+        noUnwatchedPlayers.push({ ...group, before });
+        continue;
+      }
 
       const details = document.createElement('details');
       details.className = 'player-group';
@@ -368,12 +379,6 @@ document.addEventListener('DOMContentLoaded', () => {
       // --- body: the individual highlights ---
       const body = document.createElement('div');
       body.className = 'highlights';
-
-      if (groupVods.length === 0) {
-        const emptyMessage = document.createElement('p');
-        emptyMessage.textContent = 'No unwatched highlights in the loaded matches.';
-        body.appendChild(emptyMessage);
-      }
 
       for (const vod of groupVods) {
         const p = document.createElement('p');
@@ -431,10 +436,90 @@ document.addEventListener('DOMContentLoaded', () => {
       container.appendChild(details);
     }
 
-    if (unwatchedOnly && !container.querySelector('.player-group')) {
-      const emptyMessage = document.createElement('p');
-      emptyMessage.textContent = 'No unwatched highlights found.';
-      container.appendChild(emptyMessage);
+    if (noUnwatchedPlayers.length > 0) {
+      const details = document.createElement('details');
+      details.className = 'player-group empty-player-group empty-unwatched-group';
+      details.dataset.player = '__no_unwatched__';
+      details.open = groupOpenStates.get('__no_unwatched__') ?? false;
+      details.addEventListener('toggle', updateLatestGroupsToggle);
+
+      const summary = document.createElement('summary');
+      summary.textContent = 'No unwatched highlights found in the loaded matches.';
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = `· ${noUnwatchedPlayers.length} player${noUnwatchedPlayers.length === 1 ? '' : 's'}`;
+      summary.appendChild(count);
+      details.appendChild(summary);
+
+      const body = document.createElement('div');
+      body.className = 'highlights';
+      for (const group of noUnwatchedPlayers) {
+        const row = document.createElement('p');
+        row.appendChild(createPlayerLink(group.nickname, { includeText: true }));
+
+        if (group.before != null) {
+          const olderLink = document.createElement('a');
+          olderLink.href = '#';
+          olderLink.textContent = ' More';
+          olderLink.setAttribute('aria-label', `Load older highlights for ${group.nickname}`);
+          olderLink.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            fetchOlderHistoryPage(group.nickname);
+          });
+          row.appendChild(olderLink);
+        }
+
+        body.appendChild(row);
+      }
+      details.appendChild(body);
+      container.appendChild(details);
+    }
+
+    if (noHighlightsPlayers.length > 0) {
+      const details = document.createElement('details');
+      details.className = 'player-group empty-player-group';
+      details.dataset.player = '__no_highlights__';
+      details.open = groupOpenStates.get('__no_highlights__') ?? false;
+      details.addEventListener('toggle', updateLatestGroupsToggle);
+
+      const summary = document.createElement('summary');
+      summary.textContent = 'No highlights found in the loaded matches.';
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = `· ${noHighlightsPlayers.length} player${noHighlightsPlayers.length === 1 ? '' : 's'}`;
+      summary.appendChild(count);
+      details.appendChild(summary);
+
+      const body = document.createElement('div');
+      body.className = 'highlights';
+      for (const group of noHighlightsPlayers) {
+        const row = document.createElement('p');
+        row.appendChild(createPlayerLink(group.nickname, { includeText: true }));
+
+        if (group.before != null) {
+          const olderLink = document.createElement('a');
+          olderLink.href = '#';
+          olderLink.textContent = ' More';
+          olderLink.setAttribute('aria-label', `Load older highlights for ${group.nickname}`);
+          olderLink.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            fetchOlderHistoryPage(group.nickname);
+          });
+          row.appendChild(olderLink);
+        }
+
+        body.appendChild(row);
+      }
+      details.appendChild(body);
+      container.appendChild(details);
+    }
+
+    if (!container.querySelector('.player-group')) {
+      const p = document.createElement('p');
+      p.textContent = 'No highlights found.';
+      container.appendChild(p);
     }
 
     updateLatestGroupsToggle();
@@ -552,11 +637,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       renderLatestMatches([], [], 'An internal error occurred. Check the browser console for more info.');
       console.error(err);
-      return;
-    }
-
-    if (state.allVods.length === 0) {
-      renderLatestMatches([], state.notFound);
       return;
     }
 
