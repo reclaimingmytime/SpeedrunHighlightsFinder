@@ -511,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
       details.addEventListener('toggle', updateLatestGroupsToggle);
 
       const summary = document.createElement('summary');
-      summary.textContent = 'No unwatched highlights found in the loaded matches.';
+      summary.textContent = 'No new highlights';
       const count = document.createElement('span');
       count.className = 'count';
       count.textContent = `· ${noUnwatchedPlayers.length} player${noUnwatchedPlayers.length === 1 ? '' : 's'}`;
@@ -551,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
       details.addEventListener('toggle', updateLatestGroupsToggle);
 
       const summary = document.createElement('summary');
-      summary.textContent = 'No highlights found in the loaded matches.';
+      summary.textContent = 'No highlights found';
       const count = document.createElement('span');
       count.className = 'count';
       count.textContent = `· ${noHighlightsPlayers.length} player${noHighlightsPlayers.length === 1 ? '' : 's'}`;
