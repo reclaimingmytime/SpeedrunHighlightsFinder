@@ -221,6 +221,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let state = null;
 
+  const markAllHistoryClipsWatchedButton = document.getElementById('markAllHistoryClipsWatched');
+  if (markAllHistoryClipsWatchedButton) {
+    markAllHistoryClipsWatchedButton.addEventListener('click', () => {
+      if (!state?.allVods.length) return;
+      if (!confirm('Mark all currently loaded highlights as watched?')) return;
+
+      const watchedClips = loadWatchedClips();
+      state.allVods.forEach((vod) => {
+        if (vod.vodLink) watchedClips.add(vod.vodLink);
+      });
+      saveWatchedClips(watchedClips);
+      renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+    });
+  }
+
   function normalizePlayerName(name) {
     return name.toLowerCase();
   }
