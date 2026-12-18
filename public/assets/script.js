@@ -155,6 +155,70 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Latest from history ---
   // ---------------------------
 
+  const WATCHED_CLIPS_KEY = 'mcsr_watched_clips';
+  const UNWATCHED_ONLY_KEY = 'mcsr_unwatched_only';
+
+  function loadWatchedClips() {
+    try {
+      const clips = JSON.parse(localStorage.getItem(WATCHED_CLIPS_KEY) || '[]');
+      return new Set(Array.isArray(clips) ? clips : []);
+    } catch (err) {
+      console.error('Error loading watched clips from localStorage:', err);
+      return new Set();
+    }
+  }
+
+  function saveWatchedClips(clips) {
+    try {
+      localStorage.setItem(WATCHED_CLIPS_KEY, JSON.stringify(Array.from(clips)));
+    } catch (err) {
+      console.error('Error saving watched clips to localStorage:', err);
+    }
+  }
+
+  function isUnwatchedOnly() {
+    try {
+      return localStorage.getItem(UNWATCHED_ONLY_KEY) === 'true';
+    } catch (err) {
+      console.error('Error loading unwatched filter preference:', err);
+      return false;
+    }
+  }
+
+  function updateUnwatchedToggle() {
+    const button = document.getElementById('toggleUnwatchedClips');
+    if (!button) return;
+    const enabled = isUnwatchedOnly();
+    button.textContent = enabled ? 'Show all clips' : 'Unwatched only';
+    button.setAttribute('aria-pressed', String(enabled));
+  }
+
+  function markClipWatched(vodLink) {
+    if (!vodLink) return;
+    const watched = loadWatchedClips();
+    watched.add(vodLink);
+    saveWatchedClips(watched);
+    if (isUnwatchedOnly()) {
+      setTimeout(() => {
+        if (state) renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+      }, 0);
+    }
+  }
+
+  const unwatchedToggleButton = document.getElementById('toggleUnwatchedClips');
+  if (unwatchedToggleButton) {
+    updateUnwatchedToggle();
+    unwatchedToggleButton.addEventListener('click', () => {
+      try {
+        localStorage.setItem(UNWATCHED_ONLY_KEY, String(!isUnwatchedOnly()));
+      } catch (err) {
+        console.error('Error saving unwatched filter preference:', err);
+      }
+      updateUnwatchedToggle();
+      if (state) renderLatestMatches(state.allVods, state.notFound, state.notPlayed);
+    });
+  }
+
   let state = null;
 
   function normalizePlayerName(name) {
@@ -222,7 +286,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!vods || vods.length === 0) {
       const p = document.createElement('p');
-      p.textContent = 'No highlights found.';
+      p.textContent =
+        isUnwatchedOnly() && state?.allVods.length ? 'No unwatched highlights found.' : 'No highlights found.';
       container.appendChild(p);
       if (statusDiv) statusDiv.innerHTML = '';
       return;
@@ -230,6 +295,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Group by player ----------
     const groups = new Map(); // nickname → { nickname, vods: [] }
+    const watchedClips = loadWatchedClips();
+    const unwatchedOnly = isUnwatchedOnly();
 
     for (const vod of vods) {
       const key = vod.vodNickname || '(unknown)';
@@ -243,9 +310,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortedGroups = Array.from(groups.values());
 
     for (const group of sortedGroups) {
+      const groupVods = unwatchedOnly ? group.vods.filter((vod) => !watchedClips.has(vod.vodLink)) : group.vods;
+      const normalizedName = normalizePlayerName(group.nickname);
+      const before = state?.pagination?.get(normalizedName);
+      if (groupVods.length === 0 && (!unwatchedOnly || before == null)) continue;
+
       const details = document.createElement('details');
       details.className = 'player-group';
-      const normalizedName = normalizePlayerName(group.nickname);
       details.dataset.player = normalizedName;
       details.open = groupOpenStates.get(normalizedName) ?? true;
       details.addEventListener('toggle', updateLatestGroupsToggle);
@@ -261,27 +332,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const countSpan = document.createElement('span');
       countSpan.className = 'count';
-      countSpan.textContent = `· ${group.vods.length}`;
+      countSpan.textContent = `· ${groupVods.length}`;
       summary.appendChild(countSpan);
 
       // "latest" button → most recent VOD
-      if (group.vods[0]?.vodLink) {
+      if (groupVods[0]?.vodLink) {
         const latestLink = document.createElement('a');
-        latestLink.href = group.vods[0].vodLink;
+        latestLink.href = groupVods[0].vodLink;
         latestLink.rel = 'noreferrer';
         latestLink.target = '_blank';
         latestLink.textContent = 'latest';
         latestLink.title = 'Open most recent highlight';
         latestLink.className = 'latest-btn';
         latestLink.addEventListener('click', (e) => e.stopPropagation());
+        latestLink.addEventListener('click', () => markClipWatched(groupVods[0].vodLink));
         summary.appendChild(latestLink);
       }
 
       // most recent time (right-aligned)
-      if (group.vods[0]?.vodTime) {
+      if (groupVods[0]?.vodTime) {
         const timeSpan = document.createElement('span');
         timeSpan.className = 'last-time';
-        timeSpan.textContent = group.vods[0].vodTime;
+        timeSpan.textContent = groupVods[0].vodTime;
         summary.appendChild(timeSpan);
       }
 
@@ -291,7 +363,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const body = document.createElement('div');
       body.className = 'highlights';
 
-      for (const vod of group.vods) {
+      if (groupVods.length === 0) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.textContent = 'No unwatched highlights in the loaded clips.';
+        body.appendChild(emptyMessage);
+      }
+
+      for (const vod of groupVods) {
         const p = document.createElement('p');
 
         const link = document.createElement('a');
@@ -299,12 +377,22 @@ document.addEventListener('DOMContentLoaded', () => {
         link.rel = 'noreferrer';
         link.target = '_blank';
         link.textContent = vod.vodTime;
-        p.appendChild(link);
+        if (watchedClips.has(vod.vodLink)) {
+          link.title = 'Watched';
+          link.className = 'watched-clip';
+          const watchedLabel = document.createElement('small');
+          watchedLabel.className = 'watched-label';
+          watchedLabel.textContent = ' watched';
+          p.appendChild(link);
+          p.appendChild(watchedLabel);
+        } else {
+          p.appendChild(link);
+        }
+        link.addEventListener('click', () => markClipWatched(vod.vodLink));
 
         body.appendChild(p);
       }
 
-      const before = state?.pagination?.get(normalizedName);
       if (before != null) {
         const olderLink = document.createElement('a');
         olderLink.href = '#';
@@ -335,6 +423,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       details.appendChild(body);
       container.appendChild(details);
+    }
+
+    if (unwatchedOnly && !container.querySelector('.player-group')) {
+      const emptyMessage = document.createElement('p');
+      emptyMessage.textContent = 'No unwatched highlights found.';
+      container.appendChild(emptyMessage);
     }
 
     updateLatestGroupsToggle();

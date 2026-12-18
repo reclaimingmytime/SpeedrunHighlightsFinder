@@ -132,6 +132,15 @@ td {
   margin: 0.25rem 0;
 }
 
+.player-group .watched-clip {
+  opacity: 0.65;
+}
+
+.player-group .watched-label {
+  color: #777;
+  font-size: 0.85em;
+}
+
 .player-group summary a.latest-btn {
   margin-left: 0.4rem;
   padding: 1px 6px;
