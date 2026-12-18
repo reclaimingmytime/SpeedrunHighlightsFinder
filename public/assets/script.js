@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('toggleUnwatchedClips');
     if (!button) return;
     const enabled = isUnwatchedOnly();
-    button.textContent = enabled ? 'Show all clips' : 'Unwatched only';
+    button.textContent = enabled ? 'Show all' : 'Unwatched only';
     button.setAttribute('aria-pressed', String(enabled));
   }
 
@@ -380,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (groupVods.length === 0) {
         const emptyMessage = document.createElement('p');
-        emptyMessage.textContent = 'No unwatched highlights in the loaded clips.';
+        emptyMessage.textContent = 'No unwatched highlights in the loaded matches.';
         body.appendChild(emptyMessage);
       }
 
