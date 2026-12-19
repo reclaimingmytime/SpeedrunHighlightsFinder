@@ -54,11 +54,10 @@ export class VodService {
 
   async getVodsForPlayers(playersInput?: string, season?: number, includeOpponent?: boolean, before?: number) {
     const players = parseAndValidatePlayers(playersInput);
-    const cachedMatchPages = this.matchService.getCachedMatchIDsForUsers(
-      players,
-      validateBefore(before),
-      validateSeason(season),
-    );
+    const useCachedMatchPages = process.env.BACKGROUND_MATCH_SYNC_ENABLED === 'true';
+    const cachedMatchPages = useCachedMatchPages
+      ? this.matchService.getCachedMatchIDsForUsers(players, validateBefore(before), validateSeason(season))
+      : undefined;
 
     const results = await this.getVodsForPlayersConcurrently(
       players,
@@ -107,7 +106,7 @@ export class VodService {
 
   private async getVodsForPlayersConcurrently(
     players: string[],
-    cachedMatchPages: Map<string, { lastMatchId: number | undefined; matchIds: number[] }>,
+    cachedMatchPages: Map<string, { lastMatchId: number | undefined; matchIds: number[] }> | undefined,
     season?: number,
     includeOpponent?: boolean,
     before?: number,
@@ -116,6 +115,10 @@ export class VodService {
 
     return Promise.allSettled(
       players.map((player) => {
+        if (!cachedMatchPages) {
+          return limit(() => this.getVods(player, before, season, includeOpponent).then((resp) => ({ player, resp })));
+        }
+
         const cachedMatchPage = cachedMatchPages.get(player.toLowerCase());
         if (!cachedMatchPage) {
           throw new Error(`No cached match page was found for ${player}.`);
