@@ -13,7 +13,7 @@
       integrity="sha256-rFoyAIn+rtUKyWRsd6hDbzlnJmklIRroszMxG/mjxeY="
       crossorigin="anonymous"
     />
-    {{#if (or (eq view "dragon-race") (eq view "forfeits") (eq view "history") (eq view "fails"))}}
+    {{#if (or (eq view "dragon-race") (eq view "end-race") (eq view "forfeits") (eq view "history") (eq view "fails") (eq view "run-extremes"))}}
       <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/tofsjonas/sortable@4.1.7/dist/sortable-base.min.css"
@@ -50,6 +50,7 @@
       <a class='{{navActive view "dragon-race"}}' href="/?view=dragon-race">Dragon Race</a>
       <a class='{{navActive view "forfeits"}}' href="/?view=forfeits">Opponent Forfeits</a>
       <a class='{{navActive view "splits"}}' href="/?view=splits">Splits</a>
+      <a class='{{navActive view "run-extremes"}}' href="/?view=run-extremes">Run Extremes</a>
     </div>
 
     {{#if (eq view "latest")}}
@@ -103,9 +104,7 @@
 
     <div id="latestMatchesContainer">
       {{#if error}}
-        <p id="error" style="color: red;">
-          {{ error }}
-        </p>
+        <p id="error" style="color: red;">{{ error }}</p>
       {{else}}
         {{#if (eq view "latest")}}
           {{#if expiredMatchesMessage}}
@@ -115,8 +114,8 @@
             <p>
               <a href="?user={{ vodNickname }}" title="See all highlights by player">
                 <img class="avatar" src="https://mineskin.eu/avatar/{{ vodNickname }}/8.svg" alt="Player Avatar" />
-              </a>
-              <a href="{{ vodLink }}" rel="noreferrer" target="_blank">{{ vodNickname }} at {{ vodTime }}</a>
+              </a> <a href="{{ vodLink }}" data-match-player="{{ vodNickname }}" rel="noreferrer" target="_blank"
+              >{{ vodNickname }} at {{ vodTime }}</a>
             </p>
           {{else}}
             <p>No highlights found.</p>
@@ -128,17 +127,13 @@
             {{#unless expiredMatchesMessage}}
               <a
                 href="?{{#if user}}user={{ user }}&amp;{{/if}}before={{ lastMatchId }}{{#if season}}&amp;season={{ season }}{{/if}}"
-              >
-                Previous
-              </a>
+              > Previous </a>
             {{/unless}}
           {{/if}}
           {{#if before}}
             <a
               href="?{{#if user}}user={{ user }}&amp;{{/if}}{{#if season}}season={{ season }}{{/if}}"
-            >
-              Back to Latest
-            </a>
+            > Back to Latest </a>
           {{/if}}
 
           {{#if user}}
@@ -146,13 +141,11 @@
               id="toggleOpponentClips"
               href="#"
               data-value="{{#if includeOpponent}}false{{else}}true{{/if}}"
-            >
-              {{#if includeOpponent}}
+            > {{#if includeOpponent}}
                 Hide opponent clips
               {{else}}
                 Include opponent
-              {{/if}}
-            </a>
+              {{/if}} </a>
             </p>
           {{/if}}
         {{/if}}
@@ -189,16 +182,16 @@
     {{#if (eq view "dragon-race")}}
       <p>Dragon perch races where both players killed the dragon.</p>
 
-      <form class="fails-filters" id="dragonRaceForm" action="/" method="get">
+      <form id="dragonRaceForm" class="fails-filters" action="/" method="get">
         <input type="hidden" name="view" value="dragon-race" />
-        <input type="hidden" name="players" id="dragonRaceHistoryPlayers" value="{{players}}" />
+        <input id="dragonRaceHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
 
         <label>
           <input
-            type="checkbox"
             id="dragonRaceFilterByHistory"
+            type="checkbox"
             {{#if filterByHistory}}
-            checked
+              checked
             {{/if}}
           />
           Filter by players in history
@@ -236,9 +229,7 @@
 
                 <td data-sort="{{ eventUnix }}">{{ date }}</td>
 
-                <td>
-                  <a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a>
-                </td>
+                <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
               </tr>
             {{/each}}
           </tbody>
@@ -442,9 +433,7 @@
                 <td>{{ seedType }}</td>
                 <td data-sort="{{ failTimeSeconds }}">{{ failTime }}</td>
                 <td data-sort="{{ eventUnix }}">{{ date }}</td>
-                <td>
-                  <a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a>
-                </td>
+                <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
               </tr>
             {{/each}}
           </tbody>
@@ -488,7 +477,71 @@
       </table>
     {{/if}}
 
-    {{#if (or (eq view "dragon-race") (eq view "forfeits") (eq view "history") (eq view "fails"))}}
+    {{#if (eq view "run-extremes")}}
+      <form id="runExtremesForm" class="fails-filters" action="/" method="get">
+        <input type="hidden" name="view" value="run-extremes" />
+        <input id="runExtremesHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
+        <label>
+          <input
+            id="runExtremesFilterByHistory"
+            type="checkbox"
+            {{#if filterByHistory}}
+              checked
+            {{/if}}
+          />
+          Filter by players in history
+        </label>
+        <button type="submit">Filter</button>
+      </form>
+      <p>Fastest and slowest completed runs found in cached matches.</p>
+      {{#if runExtremes.length}}
+        <table class="sortable">
+          <thead>
+            <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
+              <th>Player</th>
+              <th>Fastest</th>
+              <th class="no-sort">Fastest VOD</th>
+              <th>Slowest</th>
+              <th class="no-sort">Slowest VOD</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each runExtremes}}
+              <tr>
+                <td>
+                  <a href="/?user={{ player }}">
+                    <img class="avatar" src="https://mineskin.eu/avatar/{{ player }}/8.svg" alt="" />
+                    {{ player }}
+                  </a>
+                </td>
+                <td data-sort="{{ fastest.durationSeconds }}">
+                  {{ fastest.duration }}
+                  <br />
+                  <small>{{ fastest.date }}</small>
+                </td>
+                <td>
+                  <a href="{{ fastest.startVodLink }}" rel="noreferrer" target="_blank">Start</a> |
+                  <a href="{{ fastest.endVodLink }}" rel="noreferrer" target="_blank">End</a>
+                </td>
+                <td data-sort="{{ slowest.durationSeconds }}">
+                  {{ slowest.duration }}
+                  <br />
+                  <small>{{ slowest.date }}</small>
+                </td>
+                <td>
+                  <a href="{{ slowest.startVodLink }}" rel="noreferrer" target="_blank">Start</a> |
+                  <a href="{{ slowest.endVodLink }}" rel="noreferrer" target="_blank">End</a>
+                </td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      {{else}}
+        <p>No completed runs with Twitch VODs found.</p>
+      {{/if}}
+    {{/if}}
+
+    {{#if (or (eq view "dragon-race") (eq view "end-race") (eq view "forfeits") (eq view "history") (eq view "fails") (eq view "run-extremes"))}}
       <script
         src="https://cdn.jsdelivr.net/gh/tofsjonas/sortable@4.1.7/dist/sortable.min.js"
         integrity="sha256-qIfPQq1baWczZMUpr+hQCzHfvj54wuYjvuZDD8abmQ8="

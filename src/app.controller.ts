@@ -8,6 +8,7 @@ import { PlayerService } from './services/player.service';
 import { OpponentForfeitService } from './services/opponent-forfeit.service';
 import { SplitsService } from './services/splits.service';
 import { VodService } from './services/vod.service';
+import { RunExtremesService } from './services/run-extremes.service';
 import { MAX_SEASON, MIN_SEASON } from './utils/validation';
 
 @Controller()

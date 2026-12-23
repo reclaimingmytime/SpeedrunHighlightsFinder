@@ -1215,7 +1215,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /** Views that support the history-players filter. */
-  const HISTORY_FILTER_VIEWS = new Set(['forfeits', 'dragon-race']);
+  const HISTORY_FILTER_VIEWS = new Set(['forfeits', 'dragon-race', 'end-race', 'run-extremes']);
 
   /**
    * Build href for a history-filter view, appending players when preference is on.

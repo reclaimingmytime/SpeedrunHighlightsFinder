@@ -8,6 +8,7 @@ import { PlayerService } from './services/player.service';
 import { OpponentForfeitService } from './services/opponent-forfeit.service';
 import { SplitsService } from './services/splits.service';
 import { VodService } from './services/vod.service';
+import { RunExtremesService } from './services/run-extremes.service';
 
 @Module({
   imports: [],
@@ -21,6 +22,7 @@ import { VodService } from './services/vod.service';
     FailsService,
     SplitsService,
     BackgroundMatchSyncService,
+    RunExtremesService,
   ],
 })
 export class AppModule {}

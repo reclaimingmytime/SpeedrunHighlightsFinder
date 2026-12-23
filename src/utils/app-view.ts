@@ -6,6 +6,7 @@ export const AppView = {
   Forfeits: 'forfeits',
   Fails: 'fails',
   Splits: 'splits',
+  RunExtremes: 'run-extremes',
 } as const;
 
 export type AppView = (typeof AppView)[keyof typeof AppView];

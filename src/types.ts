@@ -96,3 +96,19 @@ export type ErrorPayload = {
   query?: Record<string, string[]>;
   params?: Record<string, string[]>;
 };
+
+export type RunRecord = {
+  matchId: number;
+  durationSeconds: number;
+  duration: string;
+  date: string;
+  eventUnix: number;
+  startVodLink: string;
+  endVodLink: string;
+};
+
+export type PlayerRunExtremes = {
+  player: string;
+  fastest: RunRecord;
+  slowest: RunRecord;
+};
