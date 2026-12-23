@@ -3,6 +3,7 @@ export type Vod = { uuid: string; url: string; startsAt: number };
 export type BasicMatchData = { id: number; vod: Vod | Vod[]; players?: { uuid: string; nickname: string }[] };
 export type MatchData = {
   id: number;
+  type?: number;
   date: number;
   timelines: Timeline[];
   vod: Vod[];
@@ -28,12 +29,15 @@ export type OpponentForfeit = {
   player: string;
   stage: DeathStage;
   stageLabel: string;
+  pbPace: PbPaceStatus;
   forfeitTime: string;
   forfeitTimeSeconds: number;
   vodLink: string;
   date: string;
   eventUnix: number;
 };
+
+export type PbPaceStatus = 'on' | 'off' | 'unknown';
 
 export type DeathStage =
   'overworld' | 'entered nether' | 'bastion' | 'fortress' | 'finding stronghold' | 'stronghold' | 'end';
@@ -57,6 +61,7 @@ export type CachedFail = {
   typeLabel: string;
   stage: DeathStage;
   stageLabel: string;
+  pbPace: PbPaceStatus;
   seedType: string;
   elo: number | null;
   rankName: string;
@@ -81,6 +86,7 @@ export type FailsResult = {
   selectedRank: string;
   selectedType: string;
   selectedSeedType: string;
+  pbPaceOnly: boolean;
   seedTypes: string[];
   counts: FailCounts;
   fails: CachedFail[];

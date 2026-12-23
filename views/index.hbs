@@ -240,6 +240,9 @@
     {{/if}}
 
     {{#if (eq view "forfeits")}}
+      <p>
+        PB pace means the event occurred by the player's fastest completed run's next progression checkpoint for the same match type.
+      </p>
       <form id="forfeitsForm" class="fails-filters" action="/" method="get">
         <input type="hidden" name="view" value="forfeits" />
         <input id="historyPlayers" type="hidden" name="players" value="{{ players }}" />
@@ -277,6 +280,18 @@
           Filter by players in history
         </label>
 
+        <label style="margin-left: 0.75rem;">
+          <input
+            type="checkbox"
+            name="pbPaceOnly"
+            value="true"
+            {{#if pbPaceOnly}}
+              checked
+            {{/if}}
+          />
+          PB pace only
+        </label>
+
         <button type="submit">Filter</button>
       </form>
 
@@ -308,9 +323,7 @@
                 <td>{{ stageLabel }}</td>
                 <td data-sort="{{ forfeitTimeSeconds }}">{{ forfeitTime }}</td>
                 <td data-sort="{{ eventUnix }}">{{ date }}</td>
-                <td>
-                  <a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a>
-                </td>
+                <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
               </tr>
             {{/each}}
           </tbody>
@@ -321,6 +334,9 @@
     {{/if}}
 
     {{#if (eq view "fails")}}
+      <p>
+        PB pace means the event occurred by the player's fastest completed run's next progression checkpoint for the same match type.
+      </p>
       <form class="fails-filters" action="/" method="get">
         <input type="hidden" name="view" value="fails" />
         <label for="type">Fail type:</label>
@@ -386,10 +402,24 @@
             </option>
           {{/each}}
         </select>
+        <label style="margin-left: 0.75rem;">
+          <input
+            type="checkbox"
+            name="pbPaceOnly"
+            value="true"
+            {{#if pbPaceOnly}}
+              checked
+            {{/if}}
+          />
+          PB pace only
+        </label>
         <button type="submit">Filter</button>
       </form>
 
-      <p>Deaths: {{ failCounts.death }}; forfeits: {{ failCounts.forfeit }}; resets: {{ failCounts.reset }}; draw votes: {{ failCounts.draw_vote }}.</p>
+      <p>
+        Deaths: {{ failCounts.death }}; forfeits: {{ failCounts.forfeit }}; resets: {{ failCounts.reset }}; draw votes:
+        {{ failCounts.draw_vote }}.
+      </p>
 
       {{#if fails.length}}
         <table class="sortable">
@@ -422,9 +452,7 @@
                 <td
                   data-sort='{{#if (eq rankName "—")}}-1{{else}}{{ elo }}{{/if}}'
                 >
-                  {{ rankEmoji }}
-                  {{ rankName }}
-                  {{#unless (eq rankName "—")}}
+                  {{ rankEmoji }} {{ rankName }} {{#unless (eq rankName "—")}}
                     ({{ elo }})
                   {{/unless}}
                 </td>

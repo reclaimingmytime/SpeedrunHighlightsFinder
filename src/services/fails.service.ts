@@ -13,6 +13,7 @@ import type {
 import { getAllCachedMatchIds } from '../utils/cache';
 import { getLatestEloByPlayer, groupTimelinesByUuid } from '../utils/match';
 import { formatStageLabel, PROGRESSION_EVENTS, STAGE_NAMES } from '../utils/progression';
+import { getCachedPbPaces, getPbPaceStatus } from '../utils/pb-pace';
 import { getRankFromElo, RANK_THRESHOLDS } from '../utils/ranking';
 import { formatDuration, getVodEventTime } from '../utils/time';
 import { parseStage } from '../utils/validation';
@@ -52,20 +53,29 @@ export class FailsService {
 
   constructor(private readonly matchService: MatchService) {}
 
-  getFails(stageInput?: string, rankInput?: string, typeInput?: string, seedTypeInput?: string): FailsResult {
+  getFails(
+    stageInput?: string,
+    rankInput?: string,
+    typeInput?: string,
+    seedTypeInput?: string,
+    pbPaceOnlyInput?: string,
+  ): FailsResult {
     const selectedStage = parseStage(stageInput);
     const selectedRank = this.parseRank(rankInput);
     const selectedType = this.parseType(typeInput);
+    const pbPaceOnly = pbPaceOnlyInput === 'true';
     const matchIds = getAllCachedMatchIds();
     const matches = matchIds.map((id) => this.matchService.getCachedMatch(id));
     const cachedMatches = matches.filter((match): match is MatchData => match !== null);
     const seedTypes = this.getSeedTypeOptions(cachedMatches);
     const selectedSeedType = this.parseSeedType(seedTypeInput, seedTypes);
     const eloByPlayer = getLatestEloByPlayer(cachedMatches);
+    const pbPaces = getCachedPbPaces(cachedMatches);
     const allFails = cachedMatches
-      .flatMap((match) => this.getMatchFails(match, selectedStage, eloByPlayer))
+      .flatMap((match) => this.getMatchFails(match, selectedStage, eloByPlayer, pbPaces))
       .filter((fail) => !selectedRank || fail.rankName === selectedRank)
       .filter((fail) => !selectedSeedType || fail.seedType === selectedSeedType)
+      .filter((fail) => !pbPaceOnly || fail.pbPace === 'on')
       .sort((a, b) => b.eventUnix - a.eventUnix);
     const counts = this.getFailCounts(allFails);
     const fails = allFails.filter((fail) => !selectedType || fail.type === selectedType);
@@ -75,6 +85,7 @@ export class FailsService {
       selectedRank: selectedRank ?? 'all',
       selectedType: selectedType ?? 'all',
       selectedSeedType: selectedSeedType ?? 'all',
+      pbPaceOnly,
       seedTypes,
       counts,
       fails,
@@ -115,6 +126,7 @@ export class FailsService {
     match: MatchData,
     selectedStage: DeathStage | undefined,
     eloByPlayer: Map<string, number | null>,
+    pbPaces: ReturnType<typeof getCachedPbPaces>,
   ): CachedFail[] {
     const playersByUuid = new Map(match.players.map((player) => [player.uuid, player.nickname]));
     const vodsByUuid = new Map(match.vod.map((vod) => [vod.uuid, vod]));
@@ -147,6 +159,7 @@ export class FailsService {
 
         const stage = STAGE_NAMES[stageIndex];
         if (selectedStage && stage !== selectedStage) continue;
+        const pbPace = getPbPaceStatus(timelines, uuid, event.time, stage, pbPaces, match.type);
 
         const vod = vodsByUuid.get(uuid);
         if (!vod) continue;
@@ -163,6 +176,7 @@ export class FailsService {
           typeLabel: FAIL_TYPE_LABELS[type],
           stage,
           stageLabel: formatStageLabel(stage),
+          pbPace,
           seedType: match.seedType?.trim() || 'Unknown',
           elo,
           rankName,
