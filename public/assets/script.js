@@ -1310,6 +1310,8 @@ document.addEventListener('DOMContentLoaded', () => {
   updateHistoryFilterNavLinks();
   wireHistoryPlayerFilter('forfeitsForm', 'filterByHistory', 'historyPlayers');
   wireHistoryPlayerFilter('dragonRaceForm', 'dragonRaceFilterByHistory', 'dragonRaceHistoryPlayers');
+  wireHistoryPlayerFilter('endRaceForm', 'endRaceFilterByHistory', 'endRaceHistoryPlayers');
+  wireHistoryPlayerFilter('runExtremesForm', 'runExtremesFilterByHistory', 'runExtremesHistoryPlayers');
 
   // --- Clear history button ---
   if (clearButton) {

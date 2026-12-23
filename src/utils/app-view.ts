@@ -3,6 +3,7 @@ export const AppView = {
   LatestFromHistory: 'latest-from-history',
   History: 'history',
   DragonRace: 'dragon-race',
+  EndRace: 'end-race',
   Forfeits: 'forfeits',
   Fails: 'fails',
   Splits: 'splits',

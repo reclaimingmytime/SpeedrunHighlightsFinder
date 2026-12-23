@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { BackgroundMatchSyncService } from './services/background-match-sync.service';
 import { FailsService } from './services/fails.service';
 import { DragonRaceService } from './services/dragon-race.service';
+import { EndRaceService } from './services/end-race.service';
 import { MatchService } from './services/match.service';
 import { PlayerService } from './services/player.service';
 import { OpponentForfeitService } from './services/opponent-forfeit.service';
@@ -18,6 +19,7 @@ import { RunExtremesService } from './services/run-extremes.service';
     VodService,
     PlayerService,
     DragonRaceService,
+    EndRaceService,
     OpponentForfeitService,
     FailsService,
     SplitsService,

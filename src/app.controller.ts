@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import { AppView } from './utils/app-view';
 import { FailsService } from './services/fails.service';
 import { DragonRaceService } from './services/dragon-race.service';
+import { EndRaceService } from './services/end-race.service';
 import { PlayerService } from './services/player.service';
 import { OpponentForfeitService } from './services/opponent-forfeit.service';
 import { SplitsService } from './services/splits.service';
@@ -17,9 +18,11 @@ export class AppController {
     private readonly vodService: VodService,
     private readonly playerService: PlayerService,
     private readonly dragonRaceService: DragonRaceService,
+    private readonly endRaceService: EndRaceService,
     private readonly opponentForfeitService: OpponentForfeitService,
     private readonly failsService: FailsService,
     private readonly splitsService: SplitsService,
+    private readonly runExtremesService: RunExtremesService,
   ) {}
 
   @Get()
@@ -34,6 +37,8 @@ export class AppController {
     @Query('type') type?: string,
     @Query('seedType') seedType?: string,
     @Query('players') players?: string,
+    @Query('pbPaceOnly') pbPaceOnly?: string,
+    @Query('deathFilter') deathFilter?: string,
     @Req() req?: Request,
   ) {
     if (view === AppView.History || view === AppView.LatestFromHistory) {
@@ -56,8 +61,20 @@ export class AppController {
       };
     }
 
+    if (view === AppView.EndRace) {
+      const result = this.endRaceService.getEndRaces(players, deathFilter);
+
+      return {
+        view,
+        endRaces: result.endRaces,
+        filterByHistory: result.filterByHistory,
+        deathFilter: result.deathFilter,
+        players: result.players,
+      };
+    }
+
     if (view === AppView.Forfeits) {
-      const result = this.opponentForfeitService.getOpponentForfeits(stage, players);
+      const result = this.opponentForfeitService.getOpponentForfeits(stage, players, pbPaceOnly);
 
       return {
         view,
@@ -65,12 +82,13 @@ export class AppController {
         selectedStage: result.selectedStage,
         opponentForfeits: result.opponentForfeits,
         filterByHistory: result.filterByHistory,
+        pbPaceOnly: result.pbPaceOnly,
         players: result.players,
       };
     }
 
     if (view === AppView.Fails) {
-      const result = this.failsService.getFails(stage, rank, type, seedType);
+      const result = this.failsService.getFails(stage, rank, type, seedType, pbPaceOnly);
 
       return {
         view: AppView.Fails,
@@ -84,6 +102,7 @@ export class AppController {
         fails: result.fails,
         seedTypes: result.seedTypes,
         selectedSeedType: result.selectedSeedType,
+        pbPaceOnly: result.pbPaceOnly,
       };
     }
 
@@ -91,6 +110,17 @@ export class AppController {
       this.splitsService.ensureSplitsUpToDate();
 
       return { view };
+    }
+
+    if (view === AppView.RunExtremes) {
+      const result = this.runExtremesService.getRunExtremes(players);
+
+      return {
+        view,
+        runExtremes: result.runExtremes,
+        filterByHistory: result.filterByHistory,
+        players: result.players,
+      };
     }
 
     const includeOpponent = req?.cookies?.includeOpponent === 'true';

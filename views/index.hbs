@@ -48,6 +48,7 @@
       <a class='{{navActive view "history"}}' href="/?view=history">History</a>
       <a class='{{navActive view "fails"}}' href="/?view=fails">Fails</a>
       <a class='{{navActive view "dragon-race"}}' href="/?view=dragon-race">Dragon Race</a>
+      <a class='{{navActive view "end-race"}}' href="/?view=end-race">End Race</a>
       <a class='{{navActive view "forfeits"}}' href="/?view=forfeits">Opponent Forfeits</a>
       <a class='{{navActive view "splits"}}' href="/?view=splits">Splits</a>
       <a class='{{navActive view "run-extremes"}}' href="/?view=run-extremes">Run Extremes</a>
@@ -236,6 +237,114 @@
         </table>
       {{else}}
         <p>No cached dragon race conditions found.</p>
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq view "end-race")}}
+      <p>Matches where the player who entered the End first lost to the later entrant.</p>
+
+      <form id="endRaceForm" class="fails-filters" action="/" method="get">
+        <input type="hidden" name="view" value="end-race" />
+        <input id="endRaceHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
+
+        <label>
+          <input
+            id="endRaceFilterByHistory"
+            type="checkbox"
+            {{#if filterByHistory}}
+              checked
+            {{/if}}
+          />
+          Filter first entrants (losers) by history
+        </label>
+
+        <div class="end-race-death-filter-row">
+          <label>
+            Deaths in End
+            <select name="deathFilter">
+              <option
+                value=""
+                {{#unless deathFilter}}
+                  selected
+                {{/unless}}
+              >
+                Any
+              </option>
+              <option
+                value="first-entrant"
+                {{#if (eq deathFilter "first-entrant")}}
+                  selected
+                {{/if}}
+              >
+                Only if first entrant died in End
+              </option>
+              <option
+                value="later-entrant"
+                {{#if (eq deathFilter "later-entrant")}}
+                  selected
+                {{/if}}
+              >
+                Only if later entrant died in End
+              </option>
+              <option
+                value="both"
+                {{#if (eq deathFilter "both")}}
+                  selected
+                {{/if}}
+              >
+                Both died in end
+              </option>
+              <option
+                value="none"
+                {{#if (eq deathFilter "none")}}
+                  selected
+                {{/if}}
+              >
+                No one died in end
+              </option>
+            </select>
+          </label> <button type="submit">Filter</button>
+        </div>
+      </form>
+
+      {{#if endRaces.length}}
+        <table class="sortable">
+          <thead>
+            <tr style="position: sticky;top: 0;background-color: #f9f9f9;">
+              <th>Entered End first (loser)</th>
+              <th>Entered End later (winner)</th>
+              <th>Entry gap (secs)</th>
+              <th aria-sort="descending">Date &amp; Time</th>
+              <th class="no-sort">VODs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each endRaces}}
+              <tr>
+                <td>
+                  <a href="?user={{ firstEntrant }}">
+                    <img class="avatar" src="https://mineskin.eu/avatar/{{ firstEntrant }}/8.svg" alt="" />
+                    {{ firstEntrant }}
+                  </a>
+                </td>
+                <td>
+                  <a href="?user={{ laterEntrant }}">
+                    <img class="avatar" src="https://mineskin.eu/avatar/{{ laterEntrant }}/8.svg" alt="" />
+                    {{ laterEntrant }}
+                  </a>
+                </td>
+                <td>{{ entryLeadSeconds }}</td>
+                <td data-sort="{{ eventUnix }}">{{ date }}</td>
+                <td>
+                  <a href="{{ firstEntrantVodLink }}" rel="noreferrer" target="_blank">First entrant</a> |
+                  <a href="{{ laterEntrantVodLink }}" rel="noreferrer" target="_blank">Later entrant</a>
+                </td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      {{else}}
+        <p>No cached matches where the first entrant lost to the later entrant were found.</p>
       {{/if}}
     {{/if}}
 

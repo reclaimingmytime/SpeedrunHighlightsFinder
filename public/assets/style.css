@@ -69,8 +69,8 @@ td {
   display: inline-block;
 }
 
-/* Keep the seed type controls together on one line. */
-.seed-filter-row {
+/* Keep the End Race death filter together on its own row. */
+.end-race-death-filter-row {
   display: inline-flex;
   align-items: center;
   flex: 0 0 100%;
