@@ -1,5 +1,6 @@
 import { Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 
+import type { MatchData } from '../types';
 import { MatchService } from './match.service';
 import { SplitsService } from './splits.service';
 
@@ -41,13 +42,41 @@ export class BackgroundMatchSyncService implements OnModuleInit, OnApplicationSh
     this.isSyncing = true;
 
     try {
-      const { matchIds } = await this.matchService.getMatchIDs();
-      const recentMatchIds = matchIds.slice(0, 10);
+      const matches: MatchData[] = [];
+      let before: number | undefined;
+      let reachedCachedMatch = false;
+      let hasMorePages = true;
 
-      const results = await Promise.allSettled(recentMatchIds.map((id) => this.matchService.getMatch(id)));
-      const matches = results.flatMap((result) =>
-        result.status === 'fulfilled' && result.value ? [result.value] : [],
-      );
+      while (hasMorePages) {
+        const { lastMatchId, matchIds } = await this.matchService.getMatchIDs(undefined, before);
+        const uncachedMatchIds: number[] = [];
+
+        for (const id of matchIds) {
+          if (this.matchService.getCachedMatch(id)) {
+            reachedCachedMatch = true;
+            break;
+          }
+
+          uncachedMatchIds.push(id);
+        }
+
+        const results = await Promise.allSettled(uncachedMatchIds.map((id) => this.matchService.getMatch(id)));
+        matches.push(
+          ...results.flatMap((result) => (result.status === 'fulfilled' && result.value ? [result.value] : [])),
+        );
+
+        if (reachedCachedMatch || lastMatchId === undefined) {
+          hasMorePages = false;
+        } else if (before !== undefined && lastMatchId >= before) {
+          console.error('Background match sync stopped because match pagination did not advance.', {
+            before,
+            lastMatchId,
+          });
+          hasMorePages = false;
+        } else {
+          before = lastMatchId;
+        }
+      }
 
       if (this.splitsService && matches.length > 0) {
         this.splitsService.syncSplitsForMatches(matches);
