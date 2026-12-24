@@ -989,6 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
           paging: true,
           ordering: true,
           searching: true,
+          scrollX: true,
           columns: [
             {
               data: 'player',
