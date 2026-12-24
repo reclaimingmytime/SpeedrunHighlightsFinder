@@ -25,6 +25,14 @@ async function bootstrap() {
   hbs.registerHelper('navActive', (view, targetView) => (view === targetView ? 'nav-active' : ''));
   // eslint-disable-next-line @typescript-eslint/no-unsafe-call,@typescript-eslint/no-unsafe-member-access
   hbs.registerHelper('pageTitle', (view, user) => getPageTitle(view, user));
+  hbs.registerHelper('lineBreakAtUnderscore', (value: unknown) => {
+    const text = typeof value === 'string' ? value : '';
+    const escaped = text
+      .split('_')
+      .map((part) => hbs.Utils.escapeExpression(part))
+      .join('<br />');
+    return new hbs.SafeString(escaped);
+  });
   // eslint-disable-next-line @typescript-eslint/no-unsafe-call,@typescript-eslint/no-unsafe-member-access
   hbs.registerHelper('or', function (...args) {
     args.pop();

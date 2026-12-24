@@ -1,5 +1,5 @@
 body {
-  max-width: 76rem;
+  max-width: 90rem;
 }
 
 select {
@@ -327,6 +327,10 @@ a:visited {
 }
 
 /* Tables */
+table tbody tr:hover > * {
+  background-color: #f2f2f2;
+}
+
 th,
 table.dataTable thead > tr > th {
   text-align: left;
@@ -351,6 +355,21 @@ td {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.fails-table {
+  width: 100%;
+}
+
+.fails-table th,
+.fails-table td {
+  overflow-wrap: anywhere;
+}
+
+.fails-table th:last-child,
+.fails-table td:last-child {
+  width: 5rem;
+  white-space: nowrap;
 }
 
 .fails-filters label,

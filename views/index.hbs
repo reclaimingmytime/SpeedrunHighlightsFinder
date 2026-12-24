@@ -433,8 +433,8 @@
                   <td>{{ entryLeadSeconds }}</td>
                   <td data-sort="{{ eventUnix }}">{{ date }}</td>
                   <td>
-                    <a href="{{ firstEntrantVodLink }}" rel="noreferrer" target="_blank">First entrant</a> |
-                    <a href="{{ laterEntrantVodLink }}" rel="noreferrer" target="_blank">Later entrant</a>
+                    <a href="{{ firstEntrantVodLink }}" rel="noreferrer" target="_blank">First</a> |
+                    <a href="{{ laterEntrantVodLink }}" rel="noreferrer" target="_blank">Later</a>
                   </td>
                 </tr>
               {{/each}}
@@ -523,7 +523,7 @@
                         style="padding-right: 4px"
                         alt="Player Avatar"
                       />
-                      {{ player }}
+                      {{lineBreakAtUnderscore player}}
                     </a>
                   </td>
                   <td>{{ stageLabel }}</td>
@@ -627,8 +627,7 @@
                 {{/if}}
               />
               PB pace only
-            </label>
-            <button class="button-primary" type="submit">Apply filters</button>
+            </label> <button class="button-primary" type="submit">Apply filters</button>
           </div>
         </form>
 
@@ -638,11 +637,11 @@
         </p>
 
         {{#if fails.length}}
-          <table class="sortable">
+          <table class="sortable fails-table">
             <thead>
               <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
                 <th>Player</th>
-                <th data-sort-method="number">Rank / Elo</th>
+                <th data-sort-method="number">Rank</th>
                 <th>Type</th>
                 <th>Stage</th>
                 <th>Seed Type</th>
@@ -674,7 +673,7 @@
                   </td>
                   <td>{{ typeLabel }}</td>
                   <td>{{ stageLabel }}</td>
-                  <td>{{ seedType }}</td>
+                  <td>{{lineBreakAtUnderscore seedType}}</td>
                   <td data-sort="{{ failTimeSeconds }}">{{ failTime }}</td>
                   <td data-sort="{{ eventUnix }}">{{ date }}</td>
                   <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
@@ -713,7 +712,7 @@
           <thead>
             <tr>
               <th>Player</th>
-              <th>Rank / Elo</th>
+              <th>Rank</th>
               <th>Split</th>
               <th>Seed Type</th>
               <th>Difference</th>
