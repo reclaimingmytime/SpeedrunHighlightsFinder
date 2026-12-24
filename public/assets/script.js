@@ -275,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('toggleUnwatchedClips');
     if (!button) return;
     const enabled = isUnwatchedOnly();
-    button.textContent = enabled ? 'Show all' : 'Unwatched only';
+    button.textContent = 'Unwatched only';
     button.setAttribute('aria-pressed', String(enabled));
   }
 
@@ -805,6 +805,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const delTd = document.createElement('td');
       const deleteButton = document.createElement('button');
       deleteButton.type = 'button';
+      deleteButton.className = 'button-danger';
       deleteButton.textContent = 'Delete';
       deleteButton.addEventListener('click', () => {
         tr.style.transition = 'opacity 0.3s ease';
@@ -988,7 +989,6 @@ document.addEventListener('DOMContentLoaded', () => {
           paging: true,
           ordering: true,
           searching: true,
-          scrollX: true,
           columns: [
             {
               data: 'player',
@@ -1283,6 +1283,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.replace(url.toString());
         return;
       }
+    }
+
+    const filterControls = form.querySelectorAll('input:not([type="hidden"]):not([type="submit"]), select, textarea');
+    if (filterControls.length === 1 && filterControls[0] === checkbox) {
+      checkbox.addEventListener('change', () => form.requestSubmit());
     }
 
     form.addEventListener('submit', () => {

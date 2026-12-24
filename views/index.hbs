@@ -40,104 +40,201 @@
     <title>{{pageTitle view user}}</title>
   </head>
   <body>
-    <h1>MCSR Ranked Highlights</h1>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <h1>MCSR Ranked Highlights</h1>
 
-    <div class="nav-links" style="margin-bottom: 0.75rem;">
-      <a class='{{navActive view "latest"}}' href="/">Latest</a>
-      <a class='{{navActive view "latest-from-history"}}' href="/?view=latest-from-history">Latest from History</a>
-      <a class='{{navActive view "history"}}' href="/?view=history">History</a>
-      <a class='{{navActive view "fails"}}' href="/?view=fails">Fails</a>
-      <a class='{{navActive view "dragon-race"}}' href="/?view=dragon-race">Dragon Race</a>
-      <a class='{{navActive view "end-race"}}' href="/?view=end-race">End Race</a>
-      <a class='{{navActive view "forfeits"}}' href="/?view=forfeits">Opponent Forfeits</a>
-      <a class='{{navActive view "splits"}}' href="/?view=splits">Splits</a>
-      <a class='{{navActive view "run-extremes"}}' href="/?view=run-extremes">Run Extremes</a>
-    </div>
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-primary">
+          <a
+            class='{{navActive view "latest-from-history"}}'
+            href="/?view=latest-from-history"
+            {{#if (eq view "latest-from-history")}}
+              aria-current="page"
+            {{/if}}
+          >Latest from History</a>
+          <a
+            class='{{navActive view "dragon-race"}}'
+            href="/?view=dragon-race"
+            {{#if (eq view "dragon-race")}}
+              aria-current="page"
+            {{/if}}
+          >Dragon Race</a>
+          <a
+            class='{{navActive view "splits"}}'
+            href="/?view=splits"
+            {{#if (eq view "splits")}}
+              aria-current="page"
+            {{/if}}
+          >Splits</a>
+        </div>
 
-    {{#if (eq view "latest")}}
-      <form id="searchForm">
-        <label for="user" style="display: inline">Player:</label>
-        <input
-          id="user"
-          type="search"
-          name="user"
-          placeholder="All players"
-          value="{{ user }}"
-          data-canonical-user="{{ canonicalUser }}"
-        />
-        <label for="season" style="display: inline">Season:</label>
-        <input
-          id="season"
-          type="number"
-          name="season"
-          min="{{ minSeason }}"
-          max="{{ maxSeason }}"
-          placeholder="current"
-          value="{{ season }}"
-          style="display: inline-block; width: 79px"
-        />
-        <button type="submit">Submit</button>
-      </form>
-    {{/if}}
+        <details
+          class='
+            nav-more
+            {{#if (or
+              (eq view "latest")
+              (eq view "end-race")
+              (eq view "forfeits")
+              (eq view "fails")
+              (eq view "run-extremes")
+              (eq view "history"))}}
+              nav-more-current
+            {{/if}}
+          '
+        >
+          <summary class="nav-more-toggle">More tools</summary>
+          <div class="nav-more-panel">
+            {{#if (or (eq view "latest") (eq view "latest-from-history"))}}
+              <div class="nav-group nav-season-group">
+                <span class="nav-group-title">Settings</span>
+                <form class="nav-season-form" action="/" method="get">
+                  {{#if (eq view "latest-from-history")}}
+                    <input type="hidden" name="view" value="latest-from-history" />
+                  {{/if}}
+                  {{#if (eq view "latest")}}
+                    {{#if user}}
+                      <input type="hidden" name="user" value="{{ user }}" />
+                    {{/if}}
+                  {{/if}}
+                  <label for="season">Season</label>
+                  <div class="nav-season-controls">
+                    <input
+                      id="season"
+                      class="season-input"
+                      type="number"
+                      name="season"
+                      min="{{ minSeason }}"
+                      max="{{ maxSeason }}"
+                      placeholder="current"
+                      value="{{ season }}"
+                    />
+                    <button class="button-primary" type="submit">Apply</button>
+                  </div>
+                </form>
+              </div>
+            {{/if}}
+            <div class="nav-group">
+              <span class="nav-group-title">Highlights</span>
+              <a
+                class='{{navActive view "latest"}}'
+                href="/"
+                {{#if (eq view "latest")}}
+                  aria-current="page"
+                {{/if}}
+              >Latest Runs</a>
+            </div>
+            <div class="nav-group">
+              <span class="nav-group-title">Race analysis</span>
+              <a
+                class='{{navActive view "end-race"}}'
+                href="/?view=end-race"
+                {{#if (eq view "end-race")}}
+                  aria-current="page"
+                {{/if}}
+              >End Race</a>
+              <a
+                class='{{navActive view "forfeits"}}'
+                href="/?view=forfeits"
+                {{#if (eq view "forfeits")}}
+                  aria-current="page"
+                {{/if}}
+              >Opponent Forfeits</a>
+            </div>
+            <div class="nav-group">
+              <span class="nav-group-title">Run analysis</span>
+              <a
+                class='{{navActive view "fails"}}'
+                href="/?view=fails"
+                {{#if (eq view "fails")}}
+                  aria-current="page"
+                {{/if}}
+              >Fails</a>
+              <a
+                class='{{navActive view "run-extremes"}}'
+                href="/?view=run-extremes"
+                {{#if (eq view "run-extremes")}}
+                  aria-current="page"
+                {{/if}}
+              >Run Extremes</a>
+            </div>
+            <div class="nav-group">
+              <span class="nav-group-title">Saved players</span>
+              <a
+                class='{{navActive view "history"}}'
+                href="/?view=history"
+                {{#if (eq view "history")}}
+                  aria-current="page"
+                {{/if}}
+              >History</a>
+            </div>
+          </div>
+        </details>
+      </nav>
+    </header>
 
-    {{#if (eq view "latest-from-history")}}
-      <form id="seasonOnlyForm" method="get" style="margin-bottom:0.5rem; display:inline-block;">
-        <input type="hidden" name="view" value="latest-from-history" />
-        <label for="season" style="display:inline">Season:</label>
-        <input
-          id="season"
-          type="number"
-          name="season"
-          min="{{ minSeason }}"
-          max="{{ maxSeason }}"
-          placeholder="current"
-          value="{{ season }}"
-          style="display:inline-block; width:79px; margin:0 8px;"
-        />
-        <button type="submit" style="display:inline-block;">Set season</button>
-      </form>
-      <button id="toggleLatestHistoryGroups" type="button" style="margin-left:8px;" disabled>Collapse all</button>
-      <button id="toggleUnwatchedClips" type="button" aria-pressed="false" style="margin-left:8px;"
-      >Unwatched only</button>
-      <button id="markAllHistoryClipsWatched" type="button" style="margin-left:8px;">Mark all as watched</button>
-      <div id="latestFromHistoryStatus">Loading latest matches...</div>
-    {{/if}}
+    <main id="main-content" tabindex="-1">
+      {{#if (eq view "latest")}}
+        <form id="searchForm" class="search-form">
+          <label for="user">Player:</label>
+          <input
+            id="user"
+            type="search"
+            name="user"
+            placeholder="All players"
+            value="{{ user }}"
+            data-canonical-user="{{ canonicalUser }}"
+          />
+          <input type="hidden" name="season" value="{{ season }}" />
+          <button class="button-primary" type="submit">Load highlights</button>
+        </form>
+      {{/if}}
 
-    <div id="latestMatchesContainer">
-      {{#if error}}
-        <p id="error" style="color: red;">{{ error }}</p>
-      {{else}}
-        {{#if (eq view "latest")}}
-          {{#if expiredMatchesMessage}}
-            <p><em>{{ expiredMatchesMessage }}</em></p>
-          {{/if}}
-          {{#each vods}}
-            <p>
-              <a href="?user={{ vodNickname }}" title="See all highlights by player">
-                <img class="avatar" src="https://mineskin.eu/avatar/{{ vodNickname }}/8.svg" alt="Player Avatar" />
-              </a> <a href="{{ vodLink }}" data-match-player="{{ vodNickname }}" rel="noreferrer" target="_blank"
-              >{{ vodNickname }} at {{ vodTime }}</a>
-            </p>
-          {{else}}
-            <p>No highlights found.</p>
-          {{/each}}
+      {{#if (eq view "latest-from-history")}}
+        <div class="page-toolbar">
+          <button id="toggleLatestHistoryGroups" class="button-secondary" type="button" disabled>Collapse all</button>
+          <button id="toggleUnwatchedClips" class="button-secondary" type="button" aria-pressed="false"
+          >Unwatched only</button>
+          <button id="markAllHistoryClipsWatched" class="button-secondary" type="button">Mark loaded as watched</button>
+        </div>
+        <div id="latestFromHistoryStatus">Loading latest matches...</div>
+      {{/if}}
 
-          <hr />
-          {{#if lastMatchId}}
-            <p class="nav-links">
-            {{#unless expiredMatchesMessage}}
+      <div id="latestMatchesContainer">
+        {{#if error}}
+          <p id="error" class="error-message">{{ error }}</p>
+        {{else}}
+          {{#if (eq view "latest")}}
+            {{#if expiredMatchesMessage}}
+              <p><em>{{ expiredMatchesMessage }}</em></p>
+            {{/if}}
+            {{#each vods}}
+              <p>
+                <a href="?user={{ vodNickname }}" title="See all highlights by player">
+                  <img class="avatar" src="https://mineskin.eu/avatar/{{ vodNickname }}/8.svg" alt="Player Avatar" />
+                </a> <a href="{{ vodLink }}" data-match-player="{{ vodNickname }}" rel="noreferrer" target="_blank"
+                >{{ vodNickname }} at {{ vodTime }}</a>
+              </p>
+            {{else}}
+              <p>No highlights found.</p>
+            {{/each}}
+
+            <hr />
+            {{#if lastMatchId}}
+              <p class="nav-links">
+              {{#unless expiredMatchesMessage}}
               <a
                 href="?{{#if user}}user={{ user }}&amp;{{/if}}before={{ lastMatchId }}{{#if season}}&amp;season={{ season }}{{/if}}"
               > Previous </a>
             {{/unless}}
-          {{/if}}
-          {{#if before}}
+            {{/if}}
+            {{#if before}}
             <a
               href="?{{#if user}}user={{ user }}&amp;{{/if}}{{#if season}}season={{ season }}{{/if}}"
             > Back to Latest </a>
           {{/if}}
 
-          {{#if user}}
+            {{#if user}}
             <a
               id="toggleOpponentClips"
               href="#"
@@ -149,534 +246,546 @@
               {{/if}} </a>
             </p>
           {{/if}}
+          {{/if}}
+        {{/if}}
+      </div>
+
+      {{#if (eq view "history")}}
+        <div id="searchHistoryPanel" class="history-panel">
+          <p id="historyInfoMessage" style="display:none;"></p>
+
+          <p class="history-actions">
+            <button id="loadLastMatchDates" class="button-secondary" type="button" style="display: none;"
+            >Load match dates from cache</button>
+            <button id="clearHistory" class="button-danger" type="button" style="display: none;">Clear history</button>
+            <button id="exportHistory" class="button-secondary" type="button">Export history</button>
+            <button id="importHistory" class="button-secondary" type="button">Import history</button>
+            <input id="importHistoryFile" type="file" accept=".json,application/json" style="display: none;" />
+          </p>
+          <table id="historyTable" class="sortable" style="width:100%; border-collapse: collapse; display: none;">
+            <thead>
+              <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
+                <th>Player</th>
+                <th>Visits</th>
+                <th aria-sort="descending">Last searched</th>
+                <th id="lastMatch" class="no-sort">Last streamed match</th>
+                <th id="latestMatch" class="no-sort">Latest match</th>
+                <th class="no-sort">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      {{/if}}
+
+      {{#if (eq view "dragon-race")}}
+        <p>Dragon perch races where both players killed the dragon.</p>
+
+        <form id="dragonRaceForm" class="fails-filters" action="/" method="get">
+          <input type="hidden" name="view" value="dragon-race" />
+          <input id="dragonRaceHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
+
+          <label>
+            <input
+              id="dragonRaceFilterByHistory"
+              type="checkbox"
+              {{#if filterByHistory}}
+                checked
+              {{/if}}
+            />
+            Filter by players in history
+          </label>
+
+        </form>
+
+        {{#if dragonRaceConditions.length}}
+          <table class="sortable">
+            <thead>
+              <tr style="position: sticky;top: 0;background-color: #f9f9f9;">
+                <th>Player</th>
+                <th>Difference (secs)</th>
+                <th aria-sort="descending">Date & Time</th>
+                <th class="no-sort">VOD</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each dragonRaceConditions}}
+                <tr>
+                  <td>
+                    <a href="?user={{ player }}">
+                      <img
+                        class="avatar"
+                        src="https://mineskin.eu/avatar/{{ player }}/8.svg"
+                        style="padding-right: 4px"
+                        alt="Player Avatar"
+                      />
+                      {{ player }}
+                    </a>
+                  </td>
+
+                  <td>{{ timeDifferenceSeconds }}</td>
+
+                  <td data-sort="{{ eventUnix }}">{{ date }}</td>
+
+                  <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        {{else}}
+          <p>No cached dragon race conditions found.</p>
         {{/if}}
       {{/if}}
-    </div>
 
-    {{#if (eq view "history")}}
-      <div id="searchHistoryPanel" style="margin-top: 1rem;">
-        <p id="historyInfoMessage" style="display:none;"></p>
+      {{#if (eq view "end-race")}}
+        <p>Matches where the player who entered the End first lost to the later entrant.</p>
+
+        <form id="endRaceForm" class="fails-filters" action="/" method="get">
+          <input type="hidden" name="view" value="end-race" />
+          <input id="endRaceHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
+
+          <label>
+            <input
+              id="endRaceFilterByHistory"
+              type="checkbox"
+              {{#if filterByHistory}}
+                checked
+              {{/if}}
+            />
+            Filter first entrants (losers) by history
+          </label>
+
+          <div class="end-race-death-filter-row">
+            <label>
+              Deaths in End
+              <select name="deathFilter">
+                <option
+                  value=""
+                  {{#unless deathFilter}}
+                    selected
+                  {{/unless}}
+                >
+                  Any
+                </option>
+                <option
+                  value="first-entrant"
+                  {{#if (eq deathFilter "first-entrant")}}
+                    selected
+                  {{/if}}
+                >
+                  Only if first entrant died in End
+                </option>
+                <option
+                  value="later-entrant"
+                  {{#if (eq deathFilter "later-entrant")}}
+                    selected
+                  {{/if}}
+                >
+                  Only if later entrant died in End
+                </option>
+                <option
+                  value="both"
+                  {{#if (eq deathFilter "both")}}
+                    selected
+                  {{/if}}
+                >
+                  Both died in end
+                </option>
+                <option
+                  value="none"
+                  {{#if (eq deathFilter "none")}}
+                    selected
+                  {{/if}}
+                >
+                  No one died in end
+                </option>
+              </select>
+            </label> <button class="button-primary" type="submit">Apply filters</button>
+          </div>
+        </form>
+
+        {{#if endRaces.length}}
+          <table class="sortable">
+            <thead>
+              <tr style="position: sticky;top: 0;background-color: #f9f9f9;">
+                <th>Entered End first (loser)</th>
+                <th>Entered End later (winner)</th>
+                <th>Entry gap (secs)</th>
+                <th aria-sort="descending">Date &amp; Time</th>
+                <th class="no-sort">VODs</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each endRaces}}
+                <tr>
+                  <td>
+                    <a href="?user={{ firstEntrant }}">
+                      <img class="avatar" src="https://mineskin.eu/avatar/{{ firstEntrant }}/8.svg" alt="" />
+                      {{ firstEntrant }}
+                    </a>
+                  </td>
+                  <td>
+                    <a href="?user={{ laterEntrant }}">
+                      <img class="avatar" src="https://mineskin.eu/avatar/{{ laterEntrant }}/8.svg" alt="" />
+                      {{ laterEntrant }}
+                    </a>
+                  </td>
+                  <td>{{ entryLeadSeconds }}</td>
+                  <td data-sort="{{ eventUnix }}">{{ date }}</td>
+                  <td>
+                    <a href="{{ firstEntrantVodLink }}" rel="noreferrer" target="_blank">First entrant</a> |
+                    <a href="{{ laterEntrantVodLink }}" rel="noreferrer" target="_blank">Later entrant</a>
+                  </td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        {{else}}
+          <p>No cached matches where the first entrant lost to the later entrant were found.</p>
+        {{/if}}
+      {{/if}}
+
+      {{#if (eq view "forfeits")}}
+        <p>
+          PB pace means the event occurred by the player's fastest completed run's next progression checkpoint for the same match type.
+        </p>
+        <form id="forfeitsForm" class="fails-filters" action="/" method="get">
+          <input type="hidden" name="view" value="forfeits" />
+          <input id="historyPlayers" type="hidden" name="players" value="{{ players }}" />
+
+          <label for="stage">World stage:</label>
+          <select id="stage" name="stage">
+            <option
+              value="all"
+              {{#if (eq selectedStage "all")}}
+                selected
+              {{/if}}
+            >
+              All stages
+            </option>
+            {{#each stages}}
+              <option
+                value="{{ value }}"
+                {{#if (eq ../selectedStage value)}}
+                  selected
+                {{/if}}
+              >
+                {{ label }}
+              </option>
+            {{/each}}
+          </select>
+
+          <label>
+            <input
+              id="filterByHistory"
+              type="checkbox"
+              {{#if filterByHistory}}
+                checked
+              {{/if}}
+            />
+            Filter by players in history
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              name="pbPaceOnly"
+              value="true"
+              {{#if pbPaceOnly}}
+                checked
+              {{/if}}
+            />
+            PB pace only
+          </label>
+
+          <button class="button-primary" type="submit">Apply filters</button>
+        </form>
+
+        {{#if opponentForfeits.length}}
+          <table class="sortable">
+            <thead>
+              <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
+                <th>Player</th>
+                <th>World Stage</th>
+                <th>Forfeit Time</th>
+                <th aria-sort="descending">Date &amp; Time</th>
+                <th class="no-sort">VOD</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each opponentForfeits}}
+                <tr>
+                  <td>
+                    <a href="?user={{ player }}">
+                      <img
+                        class="avatar"
+                        src="https://mineskin.eu/avatar/{{ player }}/8.svg"
+                        style="padding-right: 4px"
+                        alt="Player Avatar"
+                      />
+                      {{ player }}
+                    </a>
+                  </td>
+                  <td>{{ stageLabel }}</td>
+                  <td data-sort="{{ forfeitTimeSeconds }}">{{ forfeitTime }}</td>
+                  <td data-sort="{{ eventUnix }}">{{ date }}</td>
+                  <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        {{else}}
+          <p>No cached opponent forfeits found.</p>
+        {{/if}}
+      {{/if}}
+
+      {{#if (eq view "fails")}}
+        <p>
+          PB pace means the event occurred by the player's fastest completed run's next progression checkpoint for the same match type.
+        </p>
+        <form class="fails-filters fails-page-filters" action="/" method="get">
+          <input type="hidden" name="view" value="fails" />
+          <div class="fails-filter-fields">
+            <div class="fails-filter-field">
+              <label for="type">Fail type</label>
+              <select id="type" name="type">
+                <option
+                  value="all"
+                  {{#if (eq selectedType "all")}}
+                    selected
+                  {{/if}}
+                >
+                  All types
+                </option>
+                {{#each failTypes}}
+                  <option
+                    value="{{ value }}"
+                    {{#if (eq ../selectedType value)}}
+                      selected
+                    {{/if}}
+                  >
+                    {{ label }}
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="fails-filter-field">
+              <label for="stage">World stage</label>
+              <select id="stage" name="stage">
+                <option
+                  value="all"
+                  {{#if (eq selectedStage "all")}}
+                    selected
+                  {{/if}}
+                >
+                  All stages
+                </option>
+                {{#each stages}}
+                  <option
+                    value="{{ value }}"
+                    {{#if (eq ../selectedStage value)}}
+                      selected
+                    {{/if}}
+                  >
+                    {{ label }}
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="fails-filter-field">
+              <label for="seedType">Seed type</label>
+              <select id="seedType" name="seedType">
+                <option
+                  value="all"
+                  {{#if (eq selectedSeedType "all")}}
+                    selected
+                  {{/if}}
+                >
+                  All seed types
+                </option>
+                {{#each seedTypes}}
+                  <option
+                    value="{{ this }}"
+                    {{#if (eq ../selectedSeedType this)}}
+                      selected
+                    {{/if}}
+                  >
+                    {{ this }}
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+          </div>
+          <div class="fails-filter-actions">
+            <label>
+              <input
+                type="checkbox"
+                name="pbPaceOnly"
+                value="true"
+                {{#if pbPaceOnly}}
+                  checked
+                {{/if}}
+              />
+              PB pace only
+            </label>
+            <button class="button-primary" type="submit">Apply filters</button>
+          </div>
+        </form>
 
         <p>
-          <button id="loadLastMatchDates" type="button" style="display: none;">Load match dates from cache</button>
-          <button id="clearHistory" type="button" style="display: none; margin-left: 8px;">Clear history</button>
-          <button id="exportHistory" type="button" style="margin-left: 8px;">Export history</button>
-          <button id="importHistory" type="button" style="margin-left: 8px;">Import history</button>
-          <input id="importHistoryFile" type="file" accept=".json,application/json" style="display: none;" />
+          Deaths: {{ failCounts.death }}; forfeits: {{ failCounts.forfeit }}; resets:
+          {{ failCounts.reset }}; draw votes: {{ failCounts.draw_vote }}.
         </p>
-        <table id="historyTable" class="sortable" style="width:100%; border-collapse: collapse; display: none;">
-          <thead>
-            <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
-              <th>Player</th>
-              <th>Visits</th>
-              <th aria-sort="descending">Last searched</th>
-              <th id="lastMatch" class="no-sort">Last streamed match</th>
-              <th id="latestMatch" class="no-sort">Latest match</th>
-              <th class="no-sort">Delete</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody"></tbody>
-        </table>
-      </div>
-    {{/if}}
 
-    {{#if (eq view "dragon-race")}}
-      <p>Dragon perch races where both players killed the dragon.</p>
-
-      <form id="dragonRaceForm" class="fails-filters" action="/" method="get">
-        <input type="hidden" name="view" value="dragon-race" />
-        <input id="dragonRaceHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
-
-        <label>
-          <input
-            id="dragonRaceFilterByHistory"
-            type="checkbox"
-            {{#if filterByHistory}}
-              checked
-            {{/if}}
-          />
-          Filter by players in history
-        </label>
-
-        <button type="submit">Filter</button>
-      </form>
-
-      {{#if dragonRaceConditions.length}}
-        <table class="sortable">
-          <thead>
-            <tr style="position: sticky;top: 0;background-color: #f9f9f9;">
-              <th>Player</th>
-              <th>Difference (secs)</th>
-              <th aria-sort="descending">Date & Time</th>
-              <th class="no-sort">VOD</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each dragonRaceConditions}}
-              <tr>
-                <td>
-                  <a href="?user={{ player }}">
-                    <img
-                      class="avatar"
-                      src="https://mineskin.eu/avatar/{{ player }}/8.svg"
-                      style="padding-right: 4px"
-                      alt="Player Avatar"
-                    />
-                    {{ player }}
-                  </a>
-                </td>
-
-                <td>{{ timeDifferenceSeconds }}</td>
-
-                <td data-sort="{{ eventUnix }}">{{ date }}</td>
-
-                <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
+        {{#if fails.length}}
+          <table class="sortable">
+            <thead>
+              <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
+                <th>Player</th>
+                <th data-sort-method="number">Rank / Elo</th>
+                <th>Type</th>
+                <th>Stage</th>
+                <th>Seed Type</th>
+                <th data-sort-method="number">Fail Time</th>
+                <th aria-sort="descending">Date &amp; Time</th>
+                <th class="no-sort">VOD</th>
               </tr>
-            {{/each}}
-          </tbody>
-        </table>
-      {{else}}
-        <p>No cached dragon race conditions found.</p>
-      {{/if}}
-    {{/if}}
-
-    {{#if (eq view "end-race")}}
-      <p>Matches where the player who entered the End first lost to the later entrant.</p>
-
-      <form id="endRaceForm" class="fails-filters" action="/" method="get">
-        <input type="hidden" name="view" value="end-race" />
-        <input id="endRaceHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
-
-        <label>
-          <input
-            id="endRaceFilterByHistory"
-            type="checkbox"
-            {{#if filterByHistory}}
-              checked
-            {{/if}}
-          />
-          Filter first entrants (losers) by history
-        </label>
-
-        <div class="end-race-death-filter-row">
-          <label>
-            Deaths in End
-            <select name="deathFilter">
-              <option
-                value=""
-                {{#unless deathFilter}}
-                  selected
-                {{/unless}}
-              >
-                Any
-              </option>
-              <option
-                value="first-entrant"
-                {{#if (eq deathFilter "first-entrant")}}
-                  selected
-                {{/if}}
-              >
-                Only if first entrant died in End
-              </option>
-              <option
-                value="later-entrant"
-                {{#if (eq deathFilter "later-entrant")}}
-                  selected
-                {{/if}}
-              >
-                Only if later entrant died in End
-              </option>
-              <option
-                value="both"
-                {{#if (eq deathFilter "both")}}
-                  selected
-                {{/if}}
-              >
-                Both died in end
-              </option>
-              <option
-                value="none"
-                {{#if (eq deathFilter "none")}}
-                  selected
-                {{/if}}
-              >
-                No one died in end
-              </option>
-            </select>
-          </label> <button type="submit">Filter</button>
-        </div>
-      </form>
-
-      {{#if endRaces.length}}
-        <table class="sortable">
-          <thead>
-            <tr style="position: sticky;top: 0;background-color: #f9f9f9;">
-              <th>Entered End first (loser)</th>
-              <th>Entered End later (winner)</th>
-              <th>Entry gap (secs)</th>
-              <th aria-sort="descending">Date &amp; Time</th>
-              <th class="no-sort">VODs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each endRaces}}
-              <tr>
-                <td>
-                  <a href="?user={{ firstEntrant }}">
-                    <img class="avatar" src="https://mineskin.eu/avatar/{{ firstEntrant }}/8.svg" alt="" />
-                    {{ firstEntrant }}
-                  </a>
-                </td>
-                <td>
-                  <a href="?user={{ laterEntrant }}">
-                    <img class="avatar" src="https://mineskin.eu/avatar/{{ laterEntrant }}/8.svg" alt="" />
-                    {{ laterEntrant }}
-                  </a>
-                </td>
-                <td>{{ entryLeadSeconds }}</td>
-                <td data-sort="{{ eventUnix }}">{{ date }}</td>
-                <td>
-                  <a href="{{ firstEntrantVodLink }}" rel="noreferrer" target="_blank">First entrant</a> |
-                  <a href="{{ laterEntrantVodLink }}" rel="noreferrer" target="_blank">Later entrant</a>
-                </td>
-              </tr>
-            {{/each}}
-          </tbody>
-        </table>
-      {{else}}
-        <p>No cached matches where the first entrant lost to the later entrant were found.</p>
-      {{/if}}
-    {{/if}}
-
-    {{#if (eq view "forfeits")}}
-      <p>
-        PB pace means the event occurred by the player's fastest completed run's next progression checkpoint for the same match type.
-      </p>
-      <form id="forfeitsForm" class="fails-filters" action="/" method="get">
-        <input type="hidden" name="view" value="forfeits" />
-        <input id="historyPlayers" type="hidden" name="players" value="{{ players }}" />
-
-        <label for="stage">World stage:</label>
-        <select id="stage" name="stage">
-          <option
-            value="all"
-            {{#if (eq selectedStage "all")}}
-              selected
-            {{/if}}
-          >
-            All stages
-          </option>
-          {{#each stages}}
-            <option
-              value="{{ value }}"
-              {{#if (eq ../selectedStage value)}}
-                selected
-              {{/if}}
-            >
-              {{ label }}
-            </option>
-          {{/each}}
-        </select>
-
-        <label style="margin-left: 0.75rem;">
-          <input
-            id="filterByHistory"
-            type="checkbox"
-            {{#if filterByHistory}}
-              checked
-            {{/if}}
-          />
-          Filter by players in history
-        </label>
-
-        <label style="margin-left: 0.75rem;">
-          <input
-            type="checkbox"
-            name="pbPaceOnly"
-            value="true"
-            {{#if pbPaceOnly}}
-              checked
-            {{/if}}
-          />
-          PB pace only
-        </label>
-
-        <button type="submit">Filter</button>
-      </form>
-
-      {{#if opponentForfeits.length}}
-        <table class="sortable">
-          <thead>
-            <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
-              <th>Player</th>
-              <th>World Stage</th>
-              <th>Forfeit Time</th>
-              <th aria-sort="descending">Date &amp; Time</th>
-              <th class="no-sort">VOD</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each opponentForfeits}}
-              <tr>
-                <td>
-                  <a href="?user={{ player }}">
-                    <img
-                      class="avatar"
-                      src="https://mineskin.eu/avatar/{{ player }}/8.svg"
-                      style="padding-right: 4px"
-                      alt="Player Avatar"
-                    />
-                    {{ player }}
-                  </a>
-                </td>
-                <td>{{ stageLabel }}</td>
-                <td data-sort="{{ forfeitTimeSeconds }}">{{ forfeitTime }}</td>
-                <td data-sort="{{ eventUnix }}">{{ date }}</td>
-                <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
-              </tr>
-            {{/each}}
-          </tbody>
-        </table>
-      {{else}}
-        <p>No cached opponent forfeits found.</p>
-      {{/if}}
-    {{/if}}
-
-    {{#if (eq view "fails")}}
-      <p>
-        PB pace means the event occurred by the player's fastest completed run's next progression checkpoint for the same match type.
-      </p>
-      <form class="fails-filters" action="/" method="get">
-        <input type="hidden" name="view" value="fails" />
-        <label for="type">Fail type:</label>
-        <select id="type" name="type">
-          <option
-            value="all"
-            {{#if (eq selectedType "all")}}
-              selected
-            {{/if}}
-          >
-            All types
-          </option>
-          {{#each failTypes}}
-            <option
-              value="{{ value }}"
-              {{#if (eq ../selectedType value)}}
-                selected
-              {{/if}}
-            >
-              {{ label }}
-            </option>
-          {{/each}}
-        </select>
-        <label for="stage">World stage:</label>
-        <select id="stage" name="stage">
-          <option
-            value="all"
-            {{#if (eq selectedStage "all")}}
-              selected
-            {{/if}}
-          >
-            All stages
-          </option>
-          {{#each stages}}
-            <option
-              value="{{ value }}"
-              {{#if (eq ../selectedStage value)}}
-                selected
-              {{/if}}
-            >
-              {{ label }}
-            </option>
-          {{/each}}
-        </select>
-        <label for="seedType">Seed type:</label>
-        <select id="seedType" name="seedType">
-          <option
-            value="all"
-            {{#if (eq selectedSeedType "all")}}
-              selected
-            {{/if}}
-          >
-            All seed types
-          </option>
-          {{#each seedTypes}}
-            <option
-              value="{{ this }}"
-              {{#if (eq ../selectedSeedType this)}}
-                selected
-              {{/if}}
-            >
-              {{ this }}
-            </option>
-          {{/each}}
-        </select>
-        <label style="margin-left: 0.75rem;">
-          <input
-            type="checkbox"
-            name="pbPaceOnly"
-            value="true"
-            {{#if pbPaceOnly}}
-              checked
-            {{/if}}
-          />
-          PB pace only
-        </label>
-        <button type="submit">Filter</button>
-      </form>
-
-      <p>
-        Deaths: {{ failCounts.death }}; forfeits: {{ failCounts.forfeit }}; resets: {{ failCounts.reset }}; draw votes:
-        {{ failCounts.draw_vote }}.
-      </p>
-
-      {{#if fails.length}}
-        <table class="sortable">
-          <thead>
-            <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
-              <th>Player</th>
-              <th data-sort-method="number">Rank / Elo</th>
-              <th>Type</th>
-              <th>Stage</th>
-              <th>Seed Type</th>
-              <th data-sort-method="number">Fail Time</th>
-              <th aria-sort="descending">Date &amp; Time</th>
-              <th class="no-sort">VOD</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each fails}}
-              <tr>
-                <td>
-                  <a href="?user={{ player }}">
-                    <img
-                      class="avatar"
-                      src="https://mineskin.eu/avatar/{{ player }}/8.svg"
-                      style="padding-right: 4px"
-                      alt="Player Avatar"
-                    />
-                    {{ player }}
-                  </a>
-                </td>
-                <td
-                  data-sort='{{#if (eq rankName "—")}}-1{{else}}{{ elo }}{{/if}}'
-                >
-                  {{ rankEmoji }} {{ rankName }} {{#unless (eq rankName "—")}}
+            </thead>
+            <tbody>
+              {{#each fails}}
+                <tr>
+                  <td>
+                    <a href="?user={{ player }}">
+                      <img
+                        class="avatar"
+                        src="https://mineskin.eu/avatar/{{ player }}/8.svg"
+                        style="padding-right: 4px"
+                        alt="Player Avatar"
+                      />
+                      {{ player }}
+                    </a>
+                  </td>
+                  <td
+                    data-sort='{{#if (eq rankName "—")}}-1{{else}}{{ elo }}{{/if}}'
+                  >
+                    {{ rankEmoji }} {{ rankName }} {{#unless (eq rankName "—")}}
                     ({{ elo }})
                   {{/unless}}
-                </td>
-                <td>{{ typeLabel }}</td>
-                <td>{{ stageLabel }}</td>
-                <td>{{ seedType }}</td>
-                <td data-sort="{{ failTimeSeconds }}">{{ failTime }}</td>
-                <td data-sort="{{ eventUnix }}">{{ date }}</td>
-                <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
-              </tr>
-            {{/each}}
-          </tbody>
-        </table>
-      {{else}}
-        <p>No cached VOD fails found for these filters.</p>
+                  </td>
+                  <td>{{ typeLabel }}</td>
+                  <td>{{ stageLabel }}</td>
+                  <td>{{ seedType }}</td>
+                  <td data-sort="{{ failTimeSeconds }}">{{ failTime }}</td>
+                  <td data-sort="{{ eventUnix }}">{{ date }}</td>
+                  <td><a href="{{ vodLink }}" rel="noreferrer" target="_blank">Watch</a></td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        {{else}}
+          <p>No cached VOD fails found for these filters.</p>
+        {{/if}}
       {{/if}}
-    {{/if}}
 
-    {{#if (eq view "splits")}}
-      <p>Time between each progression split in cached matches. VOD links open at the ending split.</p>
+      {{#if (eq view "splits")}}
+        <p>Time between each progression split in cached matches. VOD links open at the ending split.</p>
 
-      <div id="splitAnalysisContainer" style="margin-bottom: 1rem;">
-        <label for="splitAnalysisFilter" style="margin-right: 0.5rem;">Split analysis:</label>
-        <select id="splitAnalysisFilter">
-          <option value="all" selected>All splits</option>
-          <option value="sh_end_smallest">Possible portal-room spawn</option>
-          <option value="fb_sh_smallest">Stronghold blind</option>
-          <option value="ow_fortress">Fortress-first routes</option>
-          <option value="ow_bastion">Early bastion access</option>
-          <option value="bastion_fortress_smallest">Potential fastions</option>
-          <option value="fast_overworld">Fast overworld routes</option>
-        </select>
-        <p id="splitAnalysisDescription" style="margin-top: 0.5rem; margin-bottom: 0; font-size: 0.9rem; opacity: 0.8;">
-          Browse all available splits.
-        </p>
-      </div>
+        <div id="splitAnalysisContainer" style="margin-bottom: 1rem;">
+          <label for="splitAnalysisFilter" style="margin-right: 0.5rem;">Split analysis:</label>
+          <select id="splitAnalysisFilter">
+            <option value="all" selected>All splits</option>
+            <option value="sh_end_smallest">Possible portal-room spawn</option>
+            <option value="fb_sh_smallest">Stronghold blind</option>
+            <option value="ow_fortress">Fortress-first routes</option>
+            <option value="ow_bastion">Early bastion access</option>
+            <option value="bastion_fortress_smallest">Potential fastions</option>
+            <option value="fast_overworld">Fast overworld routes</option>
+          </select>
+          <p
+            id="splitAnalysisDescription"
+            style="margin-top: 0.5rem; margin-bottom: 0; font-size: 0.9rem; opacity: 0.8;"
+          >
+            Browse all available splits.
+          </p>
+        </div>
 
-      <table id="splitsTable">
-        <thead>
-          <tr>
-            <th>Player</th>
-            <th>Rank / Elo</th>
-            <th>Split</th>
-            <th>Seed Type</th>
-            <th>Difference</th>
-            <th>Date &amp; Time</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    {{/if}}
-
-    {{#if (eq view "run-extremes")}}
-      <form id="runExtremesForm" class="fails-filters" action="/" method="get">
-        <input type="hidden" name="view" value="run-extremes" />
-        <input id="runExtremesHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
-        <label>
-          <input
-            id="runExtremesFilterByHistory"
-            type="checkbox"
-            {{#if filterByHistory}}
-              checked
-            {{/if}}
-          />
-          Filter by players in history
-        </label>
-        <button type="submit">Filter</button>
-      </form>
-      <p>Fastest and slowest completed runs found in cached matches.</p>
-      {{#if runExtremes.length}}
-        <table class="sortable">
+        <table id="splitsTable">
           <thead>
-            <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
+            <tr>
               <th>Player</th>
-              <th>Fastest</th>
-              <th class="no-sort">Fastest VOD</th>
-              <th>Slowest</th>
-              <th class="no-sort">Slowest VOD</th>
+              <th>Rank / Elo</th>
+              <th>Split</th>
+              <th>Seed Type</th>
+              <th>Difference</th>
+              <th>Date &amp; Time</th>
             </tr>
           </thead>
-          <tbody>
-            {{#each runExtremes}}
-              <tr>
-                <td>
-                  <a href="/?user={{ player }}">
-                    <img class="avatar" src="https://mineskin.eu/avatar/{{ player }}/8.svg" alt="" />
-                    {{ player }}
-                  </a>
-                </td>
-                <td data-sort="{{ fastest.durationSeconds }}">
-                  {{ fastest.duration }}
-                  <br />
-                  <small>{{ fastest.date }}</small>
-                </td>
-                <td>
-                  <a href="{{ fastest.startVodLink }}" rel="noreferrer" target="_blank">Start</a> |
-                  <a href="{{ fastest.endVodLink }}" rel="noreferrer" target="_blank">End</a>
-                </td>
-                <td data-sort="{{ slowest.durationSeconds }}">
-                  {{ slowest.duration }}
-                  <br />
-                  <small>{{ slowest.date }}</small>
-                </td>
-                <td>
-                  <a href="{{ slowest.startVodLink }}" rel="noreferrer" target="_blank">Start</a> |
-                  <a href="{{ slowest.endVodLink }}" rel="noreferrer" target="_blank">End</a>
-                </td>
-              </tr>
-            {{/each}}
-          </tbody>
+          <tbody></tbody>
         </table>
-      {{else}}
-        <p>No completed runs with Twitch VODs found.</p>
       {{/if}}
-    {{/if}}
+
+      {{#if (eq view "run-extremes")}}
+        <form id="runExtremesForm" class="fails-filters" action="/" method="get">
+          <input type="hidden" name="view" value="run-extremes" />
+          <input id="runExtremesHistoryPlayers" type="hidden" name="players" value="{{ players }}" />
+          <label>
+            <input
+              id="runExtremesFilterByHistory"
+              type="checkbox"
+              {{#if filterByHistory}}
+                checked
+              {{/if}}
+            />
+            Filter by players in history
+          </label>
+        </form>
+        {{#if runExtremes.length}}
+          <table class="sortable">
+            <thead>
+              <tr style="position: sticky; top: 0; background-color: #f9f9f9;">
+                <th>Player</th>
+                <th>Fastest</th>
+                <th class="no-sort">Fastest VOD</th>
+                <th>Slowest</th>
+                <th class="no-sort">Slowest VOD</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each runExtremes}}
+                <tr>
+                  <td>
+                    <a href="/?user={{ player }}">
+                      <img class="avatar" src="https://mineskin.eu/avatar/{{ player }}/8.svg" alt="" />
+                      {{ player }}
+                    </a>
+                  </td>
+                  <td data-sort="{{ fastest.durationSeconds }}">
+                    {{ fastest.duration }}
+                    <br />
+                    <small>{{ fastest.date }}</small>
+                  </td>
+                  <td>
+                    <a href="{{ fastest.startVodLink }}" rel="noreferrer" target="_blank">Start</a> |
+                    <a href="{{ fastest.endVodLink }}" rel="noreferrer" target="_blank">End</a>
+                  </td>
+                  <td data-sort="{{ slowest.durationSeconds }}">
+                    {{ slowest.duration }}
+                    <br />
+                    <small>{{ slowest.date }}</small>
+                  </td>
+                  <td>
+                    <a href="{{ slowest.startVodLink }}" rel="noreferrer" target="_blank">Start</a> |
+                    <a href="{{ slowest.endVodLink }}" rel="noreferrer" target="_blank">End</a>
+                  </td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        {{else}}
+          <p>No completed runs with Twitch VODs found.</p>
+        {{/if}}
+      {{/if}}
+    </main>
 
     {{#if (or (eq view "dragon-race") (eq view "end-race") (eq view "forfeits") (eq view "history") (eq view "fails") (eq view "run-extremes"))}}
       <script
