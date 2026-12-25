@@ -3,7 +3,8 @@ body {
 }
 
 select {
-  padding: 1px;
+  padding: 4px;
+  height: 30px;
 }
 
 .skip-link {

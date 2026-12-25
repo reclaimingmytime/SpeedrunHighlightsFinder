@@ -938,8 +938,6 @@ document.addEventListener('DOMContentLoaded', () => {
           all: 'Browse all available splits.',
           sh_end_smallest:
             'Stronghold → End. Find runs with exceptionally short stronghold navigation times, which may indicate a portal room close to the stronghold entrance.',
-          fb_sh_smallest:
-            'Fortress/Bastion → Stronghold. Find direct stronghold spawns. Some false positives if ranked does not detect "finding stronghold" correctly.',
           ow_fortress:
             'Overworld / Nether entry → Fortress. Investigate fortress-first routes and runs where a fortress is found unusually early.',
           ow_bastion:
@@ -952,7 +950,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const splitSelectionsByFilter = {
           all: [],
           sh_end_smallest: ['stronghold -> end', 'finding stronghold -> end'],
-          fb_sh_smallest: ['fortress -> stronghold', 'bastion -> stronghold'],
           ow_fortress: ['entered nether -> fortress', 'overworld -> fortress'],
           ow_bastion: ['entered nether -> bastion', 'overworld -> bastion'],
           bastion_fortress_smallest: ['bastion -> fortress'],
@@ -970,7 +967,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // All "find short / early" analyses should sort ascending
         const smallestDifferenceFilters = new Set([
           'sh_end_smallest',
-          'fb_sh_smallest',
           'ow_fortress',
           'ow_bastion',
           'bastion_fortress_smallest',
