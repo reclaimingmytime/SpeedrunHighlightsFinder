@@ -62,6 +62,7 @@ function getDatabase(): DatabaseSync {
     );
     INSERT OR IGNORE INTO cache_meta (key, value) VALUES ('match_cache_version', 0);
     INSERT OR IGNORE INTO cache_meta (key, value) VALUES ('splits_cache_version', 0);
+    INSERT OR IGNORE INTO cache_meta (key, value) VALUES ('splits_builder_version', 0);
 
     CREATE TABLE IF NOT EXISTS cached_matches (
                                                 id INTEGER PRIMARY KEY,
@@ -463,6 +464,17 @@ export function getSplitsCacheVersion(): number {
   return row.value;
 }
 
+export function getSplitsBuilderVersion(): number {
+  const row = getDatabase().prepare("SELECT value FROM cache_meta WHERE key = 'splits_builder_version'").get() as {
+    value: number;
+  };
+  return row.value;
+}
+
 export function setSplitsCacheVersion(version: number): void {
   getDatabase().prepare("UPDATE cache_meta SET value = ? WHERE key = 'splits_cache_version'").run(version);
+}
+
+export function setSplitsBuilderVersion(version: number): void {
+  getDatabase().prepare("UPDATE cache_meta SET value = ? WHERE key = 'splits_builder_version'").run(version);
 }

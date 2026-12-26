@@ -444,6 +444,10 @@ td {
   display: inline-block;
 }
 
+.split-analysis-controls select {
+  transform: translateY(5px);
+}
+
 /* Keep the End Race death filter together on its own row. */
 .end-race-death-filter-row {
   display: inline-flex;

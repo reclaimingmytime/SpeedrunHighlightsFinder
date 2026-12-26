@@ -9,9 +9,11 @@ import {
   getCachedSplitsColumnOptions,
   getCachedSplitsCount,
   getMatchCacheVersion,
+  getSplitsBuilderVersion,
   getSplitsCacheVersion,
   insertCachedSplits,
   queryCachedSplits,
+  setSplitsBuilderVersion,
   setSplitsCacheVersion,
   updateCachedSplitsForPlayer,
   type CachedSplitRow,
@@ -25,6 +27,9 @@ import { MatchService } from './match.service';
 export type CachedSplit = CachedSplitRow;
 
 type SplitPoint = { stageIndex: number; time: number };
+
+const SPLIT_STAGE_NAMES = [...STAGE_NAMES, 'finished'] as const;
+const SPLITS_BUILDER_VERSION = 1;
 
 type DataTableResponse = {
   draw: number;
@@ -90,7 +95,7 @@ export class SplitsService {
   //Called only when the splits page itself is loaded, not on sorting, paging or filtering.
   ensureSplitsUpToDate(): void {
     let matchVersion = getMatchCacheVersion();
-    if (getSplitsCacheVersion() === matchVersion) {
+    if (getSplitsCacheVersion() === matchVersion && getSplitsBuilderVersion() === SPLITS_BUILDER_VERSION) {
       this.lastBuiltMatchCacheVersion = matchVersion;
       return;
     }
@@ -104,6 +109,10 @@ export class SplitsService {
   /** Incrementally replaces splits for matches fetched by the background cron. */
   syncSplitsForMatches(matches: MatchData[]): void {
     if (matches.length === 0) return;
+
+    if (getSplitsBuilderVersion() !== SPLITS_BUILDER_VERSION) {
+      this.ensureSplitsUpToDate();
+    }
 
     if (!this.eloByPlayer) {
       this.eloByPlayer = this.buildEloMap();
@@ -136,6 +145,7 @@ export class SplitsService {
     this.columnControlCache = getCachedSplitsColumnOptions();
     this.lastBuiltMatchCacheVersion = getMatchCacheVersion();
     setSplitsCacheVersion(this.lastBuiltMatchCacheVersion);
+    setSplitsBuilderVersion(SPLITS_BUILDER_VERSION);
   }
 
   private doRebuild(matchCacheVersion: number): void {
@@ -176,6 +186,7 @@ export class SplitsService {
     this.columnControlCache = getCachedSplitsColumnOptions();
     this.lastBuiltMatchCacheVersion = matchCacheVersion;
     setSplitsCacheVersion(matchCacheVersion);
+    setSplitsBuilderVersion(SPLITS_BUILDER_VERSION);
   }
 
   /** Pass 1: scan matches once to collect the highest known ELO per player. */
@@ -454,6 +465,18 @@ export class SplitsService {
         splitPoints.push({ stageIndex, time: event.time });
       }
 
+      const completionTime = match.result.time;
+      const lastSplitPoint = splitPoints[splitPoints.length - 1];
+      if (
+        !match.forfeited &&
+        match.result.uuid === uuid &&
+        Number.isFinite(completionTime) &&
+        completionTime > 0 &&
+        completionTime >= lastSplitPoint.time
+      ) {
+        splitPoints.push({ stageIndex: STAGE_NAMES.length, time: completionTime });
+      }
+
       for (let i = 1; i < splitPoints.length; i += 1) {
         const start = splitPoints[i - 1];
         const end = splitPoints[i];
@@ -471,9 +494,9 @@ export class SplitsService {
           rankName,
           rankIndex,
           rankEmoji,
-          fromStage: STAGE_NAMES[start.stageIndex],
-          toStage: STAGE_NAMES[end.stageIndex],
-          split: `${STAGE_NAMES[start.stageIndex]} -> ${STAGE_NAMES[end.stageIndex]}`,
+          fromStage: SPLIT_STAGE_NAMES[start.stageIndex],
+          toStage: SPLIT_STAGE_NAMES[end.stageIndex],
+          split: `${SPLIT_STAGE_NAMES[start.stageIndex]} -> ${SPLIT_STAGE_NAMES[end.stageIndex]}`,
           durationSeconds,
           duration: formatDuration(durationSeconds),
           date,

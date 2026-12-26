@@ -935,6 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const filterDescriptions = {
+          fastest_end: 'End → finished. Find the fastest completed runs from entering the End to the game finish.',
           all: 'Browse all available splits.',
           sh_end_smallest:
             'Stronghold → End. Find runs with exceptionally short stronghold navigation times, which may indicate a portal room close to the stronghold entrance.',
@@ -948,6 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const splitSelectionsByFilter = {
+          fastest_end: ['end -> finished'],
           all: [],
           sh_end_smallest: ['stronghold -> end', 'finding stronghold -> end'],
           ow_fortress: ['entered nether -> fortress', 'overworld -> fortress'],
@@ -971,6 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
           'ow_bastion',
           'bastion_fortress_smallest',
           'fast_overworld',
+          'fastest_end',
         ]);
 
         const dataTable = new window.DataTable(splitsTable, {

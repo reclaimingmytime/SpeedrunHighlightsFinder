@@ -690,15 +690,16 @@
         <p>Time between each progression split in cached matches. VOD links open at the ending split.</p>
 
         <div id="splitAnalysisContainer" style="margin-bottom: 1rem;">
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div class="split-analysis-controls" style="display: flex; align-items: center; gap: 0.5rem;">
             <label for="splitAnalysisFilter" style="margin: 0;">Split analysis:</label>
             <select id="splitAnalysisFilter">
               <option value="all" selected>All splits</option>
-              <option value="sh_end_smallest">Possible portal-room spawn</option>
-              <option value="ow_fortress">Fortress-first routes</option>
-              <option value="ow_bastion">Early bastion access</option>
-              <option value="bastion_fortress_smallest">Potential fastions</option>
               <option value="fast_overworld">Fast overworld routes</option>
+              <option value="ow_bastion">Early bastion access</option>
+              <option value="ow_fortress">Fortress-first routes</option>
+              <option value="bastion_fortress_smallest">Potential fastions</option>
+              <option value="sh_end_smallest">Possible portal-room spawn</option>
+              <option value="fastest_end">Fastest end</option>
             </select>
           </div>
           <p
